@@ -1,0 +1,3 @@
+/* Tailwind v4 without preflight: theme + utilities only, so the existing panel styles are not reset. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);

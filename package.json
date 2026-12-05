@@ -1,0 +1,31 @@
+{
+  "name": "mohamed-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Personal portfolio of Mohamed Elsayed Aboelhamed - Full-Stack Developer (Laravel, Next.js, MySQL)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "init-admin": "node scripts/init-admin.mjs"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
+    "@tailwindcss/postcss": "^4.3.5",
+    "lucide-react": "^1.87.0",
+    "motion": "^14.14.0",
+    "next": "^15.3.4",
+    "postcss": "^8.5.34",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.92.0",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}

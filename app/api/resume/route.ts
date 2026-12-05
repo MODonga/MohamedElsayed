@@ -1,0 +1,34 @@
+import { NextResponse } from 'next/server';
+import crypto from 'crypto';
+import { promises as fs } from 'fs';
+import path from 'path';
+import { isAuthed } from '../../../lib/auth';
+import { getResume, writeSite } from '../../../lib/site';
+
+const MAX = 5 * 1024 * 1024;
+const DIR = () => path.join(process.cwd(), 'data', 'uploads');
+
+export async function POST(request: Request) {
+    if (!(await isAuthed())) return NextResponse.json({ ok: false, error: 'مش مسموح لك ترفع ملفات.' }, { status: 401 });
+    const form = await request.formData().catch(() => null);
+    const file = form?.get('file');
+    if (!file || typeof file === 'string') return NextResponse.json({ ok: false, error: 'اختار ملف الـ CV الأول.' }, { status: 400 });
+    if (file.size > MAX) return NextResponse.json({ ok: false, error: 'حجم الملف أكبر من 5MB.' }, { status: 413 });
+    const buf = Buffer.from(await file.arrayBuffer());
+    if (buf.subarray(0, 5).toString() !== '%PDF-') return NextResponse.json({ ok: false, error: 'الملف لازم يكون PDF.' }, { status: 400 });
+    const old = await getResume();
+    const name = `${crypto.randomBytes(8).toString('hex')}.pdf`;
+    await fs.mkdir(DIR(), { recursive: true });
+    await fs.writeFile(path.join(DIR(), name), buf);
+    await writeSite({ resume: name });
+    if (old) await fs.rm(path.join(DIR(), old), { force: true });
+    return NextResponse.json({ ok: true });
+}
+
+export async function DELETE() {
+    if (!(await isAuthed())) return NextResponse.json({ ok: false, error: 'مش مسموح.' }, { status: 401 });
+    const old = await getResume();
+    await writeSite({ resume: '' });
+    if (old) await fs.rm(path.join(DIR(), old), { force: true });
+    return NextResponse.json({ ok: true });
+}
