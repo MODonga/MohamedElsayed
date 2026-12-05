@@ -1,0 +1,172 @@
+// API + page smoke tests. They boot the production server (needs `npm run build`
+// first) on a spare port, hit the real routes, and shut it down.
+//
+//   npm run build && npm test
+//
+// Nothing here needs extra packages: node:test + fetch + child_process.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+
+const PORT = Number(process.env.TEST_PORT || 3311);
+const BASE = `http://127.0.0.1:${PORT}`;
+const POST = 't1';
+let server;
+
+async function up(url, tries = 80) {
+    for (let i = 0; i < tries; i++) {
+        try {
+            const r = await fetch(url);
+            if (r.status < 500) return true;
+        } catch {}
+        await new Promise((r) => setTimeout(r, 500));
+    }
+    return false;
+}
+
+// Every request gets its own forwarded IP so the rate-limit buckets never leak
+// between tests.
+let ip = 0;
+const hdrs = (extra = {}) => ({ 'x-forwarded-for': `10.9.0.${++ip % 250}`, 'content-type': 'application/json', ...extra });
+
+test.before(async () => {
+    server = spawn('npx', ['next', 'start', '-p', String(PORT)], { stdio: 'ignore' });
+    const ok = await up(`${BASE}/`);
+    assert.ok(ok, 'the server did not start on ' + PORT + ' (did you run npm run build?)');
+});
+
+test.after(() => {
+    server?.kill('SIGTERM');
+});
+
+test('public pages answer 200', async () => {
+    for (const path of ['/', '/about', '/projects', '/posts', '/contact', `/posts/${POST}`]) {
+        const r = await fetch(BASE + path);
+        assert.equal(r.status, 200, path);
+    }
+});
+
+test('security headers are sent by the app itself', async () => {
+    const r = await fetch(BASE + '/');
+    assert.match(r.headers.get('content-security-policy') || '', /default-src 'self'/);
+    assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(r.headers.get('x-frame-options'), 'DENY');
+    assert.equal(r.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+    assert.equal(r.headers.get('x-powered-by'), null);
+});
+
+test('sitemap lists the pages, robots keeps the panel out', async () => {
+    const sm = await (await fetch(BASE + '/sitemap.xml')).text();
+    assert.match(sm, /<urlset/);
+    assert.match(sm, /\/posts<\/loc>/);
+    const rb = await (await fetch(BASE + '/robots.txt')).text();
+    assert.match(rb, /Disallow: \/panel-/);
+    assert.match(rb, /Disallow: \/api\//);
+});
+
+test('unknown pages and posts are honest 404s', async () => {
+    assert.equal((await fetch(BASE + '/definitely-not-a-page')).status, 404);
+    assert.equal((await fetch(BASE + '/posts/nope')).status, 404);
+});
+
+test('comments: validation rejects empty, long and link-heavy text', async () => {
+    const url = `${BASE}/api/v1/posts/${POST}/comments`;
+    const empty = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: '   ' }) });
+    assert.equal(empty.status, 400);
+    const long = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: 'x'.repeat(1001) }) });
+    assert.equal(long.status, 400);
+    const links = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: 'a https://a.co b https://b.co c https://c.co' }) });
+    assert.equal(links.status, 400);
+});
+
+test('comments: a valid comment is stored, the honeypot stays silent, unknown posts 404', async () => {
+    const url = `${BASE}/api/v1/posts/${POST}/comments`;
+    const ok = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ name: 'Smoke', body: 'تعليق اختبار من غير روابط.' }) });
+    assert.equal(ok.status, 200);
+    const saved = await ok.json();
+    assert.ok(saved.id > 0);
+    const listed = await (await fetch(url)).json();
+    assert.ok(listed.comments.some((c) => c.id === saved.id));
+
+    const bot = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ website: 'spam', body: 'buy now' }) });
+    assert.equal(bot.status, 200);
+    const after = await (await fetch(url)).json();
+    assert.ok(!after.comments.some((c) => c.body === 'buy now'));
+
+    const missing = await fetch(`${BASE}/api/v1/posts/nope/comments`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: 'hi' }) });
+    assert.equal(missing.status, 404);
+});
+
+test('comments: the per-IP limit kicks in after 8 posts', async () => {
+    const url = `${BASE}/api/v1/posts/${POST}/comments`;
+    const headers = hdrs({ 'x-forwarded-for': '10.9.9.9' });
+    let last;
+    for (let i = 0; i < 9; i++) {
+        last = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ body: `rate test ${i}` }) });
+    }
+    assert.equal(last.status, 429);
+});
+
+test('writes from another origin are refused', async () => {
+    const url = `${BASE}/api/v1/posts/${POST}/comments`;
+    const r = await fetch(url, { method: 'POST', headers: hdrs({ origin: 'https://evil.example' }), body: JSON.stringify({ body: 'cross site' }) });
+    assert.equal(r.status, 403);
+    const c = await fetch(`${BASE}/api/contact`, { method: 'POST', headers: hdrs({ origin: 'https://evil.example' }), body: JSON.stringify({ name: 'x', email: 'x@y.co', message: 'hi' }) });
+    assert.equal(c.status, 403);
+});
+
+test('likes and saves toggle for one visitor', async () => {
+    const like = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: hdrs() });
+    assert.equal(like.status, 200);
+    const first = await like.json();
+    assert.equal(first.liked, true);
+    const save = await fetch(`${BASE}/api/v1/posts/${POST}/save`, { method: 'POST', headers: hdrs() });
+    assert.equal((await save.json()).saved, true);
+});
+
+test('contact form needs a real email', async () => {
+    const bad = await fetch(`${BASE}/api/contact`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ name: 'a', email: 'nope', message: 'hi' }) });
+    assert.equal(bad.status, 400);
+    const good = await fetch(`${BASE}/api/contact`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ name: 'a', email: 'a@b.co', message: 'رسالة اختبار' }) });
+    assert.equal(good.status, 200);
+});
+
+test('the panel is closed to anonymous callers', async () => {
+    const upload = await fetch(`${BASE}/api/upload`, { method: 'POST', headers: hdrs(), body: 'x' });
+    assert.equal(upload.status, 401);
+    const setup = await fetch(`${BASE}/api/setup-password`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ token: 'x', password: 'abcdefgh' }) });
+    assert.ok([403, 409].includes(setup.status), 'setup without the one-time token must be refused');
+    const addPost = await fetch(`${BASE}/api/posts`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ topic: 'x' }) });
+    assert.equal(addPost.status, 401);
+});
+
+test('XSS: a script string is stored and rendered escaped', async () => {
+    const url = `${BASE}/api/v1/posts/${POST}/comments`;
+    const payload = '<script>alert(1)</script>';
+    const r = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ name: '<b>bold</b>', body: payload }) });
+    assert.equal(r.status, 200);
+    const html = await (await fetch(`${BASE}/posts/${POST}`)).text();
+    assert.ok(!html.includes('<script>alert(1)</script>'), 'the raw script tag must never reach the page');
+    assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), 'the text must be escaped, not dropped');
+});
+
+test('SQL injection: a quoted payload is stored as text, the table survives', async () => {
+    const url = `${BASE}/api/v1/posts/${POST}/comments`;
+    const payload = "'); DROP TABLE comments;--";
+    const r = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: payload }) });
+    assert.equal(r.status, 200);
+    const after = await (await fetch(url)).json();
+    assert.ok(after.comments.some((c) => c.body === payload), 'the payload is data, not SQL');
+    const next = await fetch(url, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: 'still alive' }) });
+    assert.equal(next.status, 200);
+});
+
+test('concurrency: parallel likes from one visitor never 500', async () => {
+    const first = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: hdrs() });
+    const cookie = (first.headers.get('set-cookie') || '').split(';')[0];
+    assert.ok(cookie, 'a visitor cookie is set');
+    const calls = await Promise.all(Array.from({ length: 5 }, () =>
+        fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: { cookie } })));
+    for (const c of calls) assert.ok(c.status < 500, 'no server error under concurrent toggles');
+});

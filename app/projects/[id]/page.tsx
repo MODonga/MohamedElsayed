@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowRight, Check, Circle } from 'lucide-react';
 import { readContent } from '../../../lib/store';
@@ -7,6 +8,18 @@ import { Reveal, Parallax } from '../../components/Motion';
 import SectionHeading from '../../components/SectionHeading';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+    const { id } = await params;
+    const { projects } = await readContent();
+    const p = projects.find((x) => x.id === id);
+    if (!p) notFound();
+    return {
+        title: `${p.title} | Mohamed Elsayed`,
+        description: (p.summary || p.detail || '').replace(/\s+/g, ' ').trim().slice(0, 155),
+        openGraph: { type: 'article', title: p.title },
+    };
+}
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
 import crypto from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -14,6 +15,7 @@ function kind(b: Buffer): 'png' | 'jpg' | 'webp' | null {
 }
 
 export async function POST(request: Request) {
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     if (!(await isAuthed())) return NextResponse.json({ ok: false, error: 'مش مسموح لك ترفع صور.' }, { status: 401 });
     const form = await request.formData().catch(() => null);
     const file = form?.get('file');

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { crossSite, CROSS_SITE_ERROR } from '../../../../../../lib/http';
 import { getDb, listComments } from '../../../../../../lib/db';
 import { clientKey, rateLimited, noteFailure } from '../../../../../../lib/ratelimit';
 import { readContent } from '../../../../../../lib/store';
@@ -12,6 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 // (8 per 15 min), length caps, max 2 links, owner can hide or delete in the panel.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     const key = clientKey(request);
     if (rateLimited(key, 'comment') > 0) return NextResponse.json({ error: 'التعليقات وصلت بسرعة كبيرة. استنى شوية وجرب تاني.' }, { status: 429 });
     noteFailure(key, 'comment');
