@@ -2,28 +2,18 @@ import type { NextConfig } from 'next';
 
 const INTERNAL_PANEL = '/panel-x9k2me';
 
-// Security headers for every response. The CSP still allows inline scripts and
-// styles because Next.js injects them; everything else is locked to this origin.
-const CSP = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "font-src 'self' data:",
-    "connect-src 'self'",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-].join('; ');
+// Security headers for every response. The Content-Security-Policy is not here:
+// it carries a per-request nonce, so middleware.ts sets it. These are the headers
+// that do not change per request.
 
 const nextConfig: NextConfig = {
     poweredByHeader: false,
+    // sharp is a native module; keep it out of the bundler.
+    serverExternalPackages: ['sharp'],
     async headers() {
         return [{
             source: '/:path*',
             headers: [
-                { key: 'Content-Security-Policy', value: CSP },
                 { key: 'X-Content-Type-Options', value: 'nosniff' },
                 { key: 'X-Frame-Options', value: 'DENY' },
                 { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

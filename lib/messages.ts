@@ -1,9 +1,10 @@
 import { promises as fs } from 'fs';
 import path from 'path';
+import { dataPath } from './paths';
 
 export type ContactMessage = { id: string; name: string; email: string; message: string; at: string };
 
-const FILE = path.join(process.cwd(), 'data', 'messages.json');
+const FILE = dataPath('messages.json');
 
 export async function readMessages(): Promise<ContactMessage[]> {
     try {

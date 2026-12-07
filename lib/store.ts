@@ -1,6 +1,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { projects as seedProjects, posts as seedPosts } from '../app/data';
+import { dataPath } from './paths';
 
 export type Project = {
     id: string;
@@ -30,7 +31,7 @@ export type Project = {
 export type Post = { id: string; topic: string; body: string; full?: string; short?: string; image?: string; tags?: string[] };
 export type Content = { projects: Project[]; posts: Post[] };
 
-const FILE = path.join(process.cwd(), 'data', 'content.json');
+const FILE = dataPath('content.json');
 
 function seed(): Content {
     return {

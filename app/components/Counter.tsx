@@ -1,18 +1,29 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+const reduceQuery = () => window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function subscribeReduced(cb: () => void) {
+    const mq = reduceQuery();
+    mq.addEventListener('change', cb);
+    return () => mq.removeEventListener('change', cb);
+}
+
+function usePrefersReducedMotion() {
+    return useSyncExternalStore(subscribeReduced, () => reduceQuery().matches, () => false);
+}
 
 export default function Counter({ value, suffix = '' }: { value: number; suffix?: string }) {
     const ref = useRef<HTMLSpanElement>(null);
-    const [display, setDisplay] = useState(0);
+    const reduced = usePrefersReducedMotion();
+    // null until the first frame lands; the effect only writes from the animation
+    // callback, never synchronously, so there is no render cascade on mount.
+    const [animated, setAnimated] = useState<number | null>(null);
 
     useEffect(() => {
         const el = ref.current;
-        if (!el) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setDisplay(value);
-            return;
-        }
+        if (!el || reduced) return;
         let frame = 0;
         const observer = new IntersectionObserver(
             (entries) => {
@@ -23,7 +34,7 @@ export default function Counter({ value, suffix = '' }: { value: number; suffix?
                 const tick = (now: number) => {
                     const t = Math.min((now - start) / duration, 1);
                     const eased = 1 - Math.pow(1 - t, 3);
-                    setDisplay(Math.round(eased * value));
+                    setAnimated(Math.round(eased * value));
                     if (t < 1) frame = requestAnimationFrame(tick);
                 };
                 frame = requestAnimationFrame(tick);
@@ -35,11 +46,11 @@ export default function Counter({ value, suffix = '' }: { value: number; suffix?
             observer.disconnect();
             cancelAnimationFrame(frame);
         };
-    }, [value]);
+    }, [value, reduced]);
 
     return (
         <span ref={ref} className="counter" dir="ltr">
-            {display}
+            {reduced ? value : (animated ?? 0)}
             {suffix}
         </span>
     );

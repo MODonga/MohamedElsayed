@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import { Space_Grotesk, Inter, Alexandria, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
 import './tailwind.css';
 import './globals.css';
@@ -35,15 +36,17 @@ export const viewport: Viewport = { themeColor: '#15171C', colorScheme: 'light d
 
 const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+    // The nonce comes from middleware.ts; it is stamped on the one inline script we own.
+    const nonce = (await headers()).get('x-nonce') ?? undefined;
     return (
         <html lang="ar" dir="rtl" suppressHydrationWarning>
             <head>
                 {/* SECURITY (INPUT-03): themeScript is a build-time constant that reads localStorage and sets
             a class. It never interpolates request data or stored content, so this is not an
             injection point. Anything dynamic here would need a nonce instead. */}
-            <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-                <noscript><style>{`[style*="opacity: 0"],[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style></noscript>
+            <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
+                <noscript><style nonce={nonce}>{`[style*="opacity: 0"],[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style></noscript>
             </head>
             <body className={`${space.variable} ${inter.variable} ${alexandria.variable} ${plex.variable} ${mono.variable}`}>
                 <a href="#main" className="skip-link">انتقل للمحتوى</a>

@@ -7,7 +7,14 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+// A throwaway data directory: the suite never touches the owner's data/, and the
+// admin tests can set a password without leaving one behind.
+const DATA_DIR = mkdtempSync(join(tmpdir(), 'portfolio-test-'));
 
 const PORT = Number(process.env.TEST_PORT || 3311);
 const BASE = `http://127.0.0.1:${PORT}`;
@@ -31,7 +38,7 @@ let ip = 0;
 const hdrs = (extra = {}) => ({ 'x-forwarded-for': `10.9.0.${++ip % 250}`, 'content-type': 'application/json', ...extra });
 
 test.before(async () => {
-    server = spawn('npx', ['next', 'start', '-p', String(PORT)], { stdio: 'ignore' });
+    server = spawn('npx', ['next', 'start', '-p', String(PORT)], { stdio: 'ignore', env: { ...process.env, DATA_DIR } });
     const ok = await up(`${BASE}/`);
     assert.ok(ok, 'the server did not start on ' + PORT + ' (did you run npm run build?)');
 });
@@ -117,11 +124,11 @@ test('writes from another origin are refused', async () => {
 });
 
 test('likes and saves toggle for one visitor', async () => {
-    const like = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: hdrs() });
+    const like = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ liked: true }) });
     assert.equal(like.status, 200);
     const first = await like.json();
     assert.equal(first.liked, true);
-    const save = await fetch(`${BASE}/api/v1/posts/${POST}/save`, { method: 'POST', headers: hdrs() });
+    const save = await fetch(`${BASE}/api/v1/posts/${POST}/save`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ saved: true }) });
     assert.equal((await save.json()).saved, true);
 });
 
@@ -163,11 +170,11 @@ test('SQL injection: a quoted payload is stored as text, the table survives', as
 });
 
 test('concurrency: parallel likes from one visitor never 500', async () => {
-    const first = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: hdrs() });
+    const first = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ liked: true }) });
     const cookie = (first.headers.get('set-cookie') || '').split(';')[0];
     assert.ok(cookie, 'a visitor cookie is set');
     const calls = await Promise.all(Array.from({ length: 5 }, () =>
-        fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: { cookie } })));
+        fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: { ...hdrs(), cookie }, body: JSON.stringify({ liked: true }) })));
     for (const c of calls) assert.ok(c.status < 500, 'no server error under concurrent toggles');
 });
 
@@ -248,4 +255,102 @@ test('every environment variable the code reads is documented (SEC-03)', async (
     for (const key of found) {
         assert.match(example, new RegExp('^' + key + '=', 'm'), key + ' is read by the code but missing from .env.example');
     }
+});
+
+
+// --- admin session helpers (AUTH-04, LOG-04, UPL-05) ---
+
+const ADMIN_PASSWORD = 'test-password-123';
+let adminReady = false;
+
+async function adminSession() {
+    if (!adminReady) {
+        const out = execFileSync('node', ['scripts/init-admin.mjs'], { env: { ...process.env, DATA_DIR }, encoding: 'utf8' });
+        const token = (out.match(/^\s{2}([A-Za-z0-9_-]{40,})\s*$/m) || [])[1];
+        assert.ok(token, 'init-admin printed a setup token');
+        const r = await fetch(`${BASE}/api/setup-password`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ token, password: ADMIN_PASSWORD }) });
+        assert.equal(r.status, 200, 'the password was set');
+        adminReady = true;
+    }
+    const login = await fetch(`${BASE}/api/login`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ password: ADMIN_PASSWORD }) });
+    assert.equal(login.status, 200, 'login succeeded');
+    return (login.headers.get('set-cookie') || '').split(';')[0];
+}
+
+test('logout revokes a copied session cookie (AUTH-04)', async () => {
+    const cookie = await adminSession();
+    const write = await fetch(`${BASE}/api/posts`, { method: 'POST', headers: { ...hdrs(), cookie }, body: JSON.stringify({ body: 'منشور اختبار الأمان' }) });
+    assert.equal(write.status, 200, 'an authed write works before logout');
+
+    const out = await fetch(`${BASE}/api/logout`, { method: 'POST', headers: { ...hdrs(), cookie } });
+    assert.equal(out.status, 200);
+
+    const replay = await fetch(`${BASE}/api/posts`, { method: 'POST', headers: { ...hdrs(), cookie }, body: JSON.stringify({ body: 'بعد الخروج' }) });
+    assert.equal(replay.status, 401, 'the copied cookie is dead after logout');
+});
+
+test('admin writes leave an audit trail (LOG-04)', async () => {
+    const cookie = await adminSession();
+    const write = await fetch(`${BASE}/api/posts`, { method: 'POST', headers: { ...hdrs(), cookie }, body: JSON.stringify({ body: 'منشور للسجل', topic: 'أمان' }) });
+    assert.equal(write.status, 200);
+
+    const trail = await fetch(`${BASE}/api/audit`, { headers: { ...hdrs(), cookie } });
+    assert.equal(trail.status, 200);
+    const { entries } = await trail.json();
+    const row = entries.find((e) => e.action === 'post.create');
+    assert.ok(row, 'the post write is in the audit trail');
+    assert.ok(row.at && row.target, 'the row carries a time and a target');
+
+    const anon = await fetch(`${BASE}/api/audit`, { headers: hdrs() });
+    assert.equal(anon.status, 401, 'the trail is owner-only');
+});
+
+test('a wrong-typed, over-long or oversized payload never reaches a handler (INPUT-01, INPUT-07)', async () => {
+    const wrongType = await fetch(`${BASE}/api/contact`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ name: 42, email: 'not-an-email', message: [] }) });
+    assert.equal(wrongType.status, 400, 'wrong types are refused');
+    const fields = (await wrongType.json()).fields;
+    assert.ok(Array.isArray(fields) && fields.length >= 2, 'the response names the fields that failed');
+
+    const overLong = await fetch(`${BASE}/api/v1/posts/${POST}/comments`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ body: 'x'.repeat(1001) }) });
+    assert.equal(overLong.status, 400, 'an over-long body is refused');
+
+    const oversized = await fetch(`${BASE}/api/contact`, { method: 'POST', headers: hdrs(), body: JSON.stringify({ name: 'a', email: 'a@b.co', message: 'x'.repeat(40000) }) });
+    assert.equal(oversized.status, 413, 'a body over the ceiling is refused before parsing');
+});
+
+test('replaying the same like leaves one like (API-06)', async () => {
+    const h = { 'content-type': 'application/json', 'x-forwarded-for': '10.12.0.5' };
+    const body = JSON.stringify({ liked: true });
+    const first = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: h, body });
+    assert.equal(first.status, 200);
+    const a = await first.json();
+    const cookie = (first.headers.get('set-cookie') || '').split(';')[0];
+    assert.ok(cookie, 'a visitor cookie is set');
+
+    const again = await fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: { ...h, cookie }, body });
+    const b = await again.json();
+    assert.equal(b.liked, true, 'the replay leaves the like on');
+    assert.equal(b.count, a.count, 'the count did not move');
+});
+
+test('an uploaded image is re-encoded and its EXIF is gone (UPL-05)', async () => {
+    const sharp = (await import('sharp')).default;
+    const cookie = await adminSession();
+    const source = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#ff0000' } })
+        .jpeg()
+        .withMetadata({ exif: { IFD0: { Copyright: 'SECRETMARK', Software: 'leaky-camera' } } })
+        .toBuffer();
+    assert.ok(source.includes(Buffer.from('SECRETMARK')), 'the fixture really carries the marker');
+
+    const fd = new FormData();
+    fd.append('file', new Blob([source], { type: 'image/jpeg' }), 'photo.jpg');
+    const res = await fetch(`${BASE}/api/upload`, { method: 'POST', headers: { cookie }, body: fd });
+    assert.equal(res.status, 200);
+    const { url } = await res.json();
+    assert.match(url, /^\/api\/media\/[a-f0-9]{16}\.jpg$/);
+
+    const stored = readFileSync(join(DATA_DIR, 'uploads', url.split('/').pop()));
+    assert.equal(stored.includes(Buffer.from('SECRETMARK')), false, 'the marker is not in the stored file');
+    const meta = await sharp(stored).metadata();
+    assert.equal(meta.exif, undefined, 'the stored file carries no EXIF block');
 });

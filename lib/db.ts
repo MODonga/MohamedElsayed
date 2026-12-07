@@ -3,7 +3,7 @@
 // likes(post_id, visitor), saves(post_id, visitor).
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'fs';
-import path from 'path';
+import { DATA_DIR, dataPath } from './paths';
 import { cookies } from 'next/headers';
 import crypto from 'crypto';
 
@@ -11,9 +11,8 @@ let db: DatabaseSync | null = null;
 
 export function getDb(): DatabaseSync {
     if (db) return db;
-    const dir = path.join(process.cwd(), 'data');
-    mkdirSync(dir, { recursive: true });
-    db = new DatabaseSync(path.join(dir, 'social.db'));
+    mkdirSync(DATA_DIR, { recursive: true });
+    db = new DatabaseSync(dataPath('social.db'));
     db.exec(`
         CREATE TABLE IF NOT EXISTS comments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -27,6 +26,13 @@ export function getDb(): DatabaseSync {
         CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id);
         CREATE TABLE IF NOT EXISTS likes (post_id TEXT NOT NULL, visitor TEXT NOT NULL, PRIMARY KEY (post_id, visitor));
         CREATE TABLE IF NOT EXISTS saves (post_id TEXT NOT NULL, visitor TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (post_id, visitor));
+        CREATE TABLE IF NOT EXISTS audit (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            at TEXT NOT NULL,
+            action TEXT NOT NULL,
+            target TEXT NOT NULL,
+            detail TEXT NOT NULL DEFAULT ''
+        );
     `);
     return db;
 }

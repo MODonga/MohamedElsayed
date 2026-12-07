@@ -1,15 +1,9 @@
 import { NextResponse } from 'next/server';
-import {
-    COOKIE,
-    setPassword,
-    makeToken,
-    cookieOptions,
-    hasPassword,
-    checkSetupToken,
-    clearSetupToken,
-} from '../../../lib/auth';
+import { COOKIE, setPassword, makeToken, cookieOptions, hasPassword, checkSetupToken, clearSetupToken } from '../../../lib/auth';
 import { clientKey, rateLimited, noteFailure, clearFailures } from '../../../lib/ratelimit';
 import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
+import { readJson } from '../../../lib/validate';
+import { setupSchema } from '../../../lib/schemas';
 
 export async function POST(request: Request) {
     if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
@@ -26,8 +20,9 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: false, error: 'كلمة المرور متعينة بالفعل. مش محتاج تعيد إعداد الحساب.' }, { status: 409 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    const token = String(body?.token ?? '').trim();
+    const parsed = await readJson(request, setupSchema);
+    if (!parsed.ok) return parsed.response;
+    const { token, password } = parsed.data;
 
     // Fail closed: without the one-time token from `npm run init-admin`,
     // nobody can initialize the panel, not even the first visitor.
@@ -40,11 +35,6 @@ export async function POST(request: Request) {
             },
             { status: 403 },
         );
-    }
-
-    const password = String(body?.password ?? '');
-    if (password.length < 8) {
-        return NextResponse.json({ ok: false, error: 'كلمة المرور لازم تكون 8 أحرف على الأقل.' }, { status: 400 });
     }
 
     await setPassword(password);

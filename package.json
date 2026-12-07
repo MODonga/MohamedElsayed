@@ -18,11 +18,12 @@
     "@tailwindcss/postcss": "^4.3.5",
     "lucide-react": "^1.87.0",
     "motion": "^14.14.0",
-    "next": "^15.3.4",
+    "next": "^16.5.1",
     "postcss": "^8.5.34",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
@@ -31,7 +32,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
+    "eslint-config-next": "^16.5.1",
     "typescript": "^5"
   }
 }

@@ -2,11 +2,13 @@ import crypto from 'crypto';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { cookies } from 'next/headers';
+import { dataPath } from './paths';
 
 export const COOKIE = 'me_admin';
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
-const FILE = path.join(process.cwd(), 'data', 'auth.json');
-const SETUP_FILE = path.join(process.cwd(), 'data', 'setup-token.json');
+const FILE = dataPath('auth.json');
+const SETUP_FILE = dataPath('setup-token.json');
+const EPOCH_FILE = dataPath('session-epoch.json');
 
 type AuthFile = { salt: string; hash: string };
 type SetupFile = { hash: string; createdAt: string };
@@ -80,18 +82,40 @@ async function secret(): Promise<Buffer> {
     return crypto.createHash('sha256').update(`portfolio-admin:${auth?.hash ?? 'unset'}`).digest();
 }
 
+// Session epoch: a counter on disk that every issued token carries. Logout bumps
+// it, which revokes every token issued before that moment, so a copied cookie
+// stops working immediately instead of living out its seven days.
+async function readEpoch(): Promise<number> {
+    try {
+        const rec = JSON.parse(await fs.readFile(EPOCH_FILE, 'utf8')) as { epoch?: number };
+        return Number(rec.epoch) || 0;
+    } catch {
+        return 0;
+    }
+}
+
+export async function bumpEpoch(): Promise<number> {
+    const next = (await readEpoch()) + 1;
+    await fs.mkdir(path.dirname(EPOCH_FILE), { recursive: true });
+    await fs.writeFile(EPOCH_FILE, JSON.stringify({ epoch: next }), { encoding: 'utf8', mode: 0o600 });
+    return next;
+}
+
 export async function makeToken(): Promise<string> {
     const exp = String(Date.now() + MAX_AGE * 1000);
-    const sig = crypto.createHmac('sha256', await secret()).update(exp).digest('hex');
-    return `${exp}.${sig}`;
+    const epoch = String(await readEpoch());
+    const sig = crypto.createHmac('sha256', await secret()).update(`${exp}.${epoch}`).digest('hex');
+    return `${exp}.${epoch}.${sig}`;
 }
 
 export async function validToken(token: string | undefined): Promise<boolean> {
     if (!token) return false;
-    const [exp, sig] = token.split('.');
-    if (!exp || !sig) return false;
+    const [exp, epoch, sig] = token.split('.');
+    if (!exp || !epoch || !sig) return false;
     if (Number(exp) < Date.now()) return false;
-    const expect = crypto.createHmac('sha256', await secret()).update(exp).digest('hex');
+    // A token minted before the last logout or password change is dead on arrival.
+    if (Number(epoch) !== (await readEpoch())) return false;
+    const expect = crypto.createHmac('sha256', await secret()).update(`${exp}.${epoch}`).digest('hex');
     const a = Buffer.from(sig);
     const b = Buffer.from(expect);
     return a.length === b.length && crypto.timingSafeEqual(a, b);

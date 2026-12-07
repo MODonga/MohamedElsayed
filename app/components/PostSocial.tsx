@@ -18,11 +18,11 @@ export default function PostSocial({ postId, title, initialLiked, initialCount, 
     const [busy, setBusy] = useState(false);
 
     async function like() {
-        const r = await fetch(`/api/v1/posts/${postId}/like`, { method: 'POST' });
+        const r = await fetch(`/api/v1/posts/${postId}/like`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liked: !liked }) });
         if (r.ok) { const j = await r.json(); setLiked(j.liked); setCount(j.count); }
     }
     async function save() {
-        const r = await fetch(`/api/v1/posts/${postId}/save`, { method: 'POST' });
+        const r = await fetch(`/api/v1/posts/${postId}/save`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saved: !saved }) });
         if (r.ok) setSaved((await r.json()).saved);
     }
     async function submit(e: React.FormEvent<HTMLFormElement>) {

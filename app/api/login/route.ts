@@ -3,6 +3,8 @@ import { COOKIE, checkPassword, makeToken, cookieOptions, hasPassword } from '..
 import { clientKey, rateLimited, noteFailure, clearFailures } from '../../../lib/ratelimit';
 import { logSecurityEvent, hashKey } from '../../../lib/log';
 import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
+import { readJson } from '../../../lib/validate';
+import { loginSchema } from '../../../lib/schemas';
 
 export async function POST(request: Request) {
     if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
@@ -20,8 +22,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: false, error: 'لسه مفيش كلمة مرور متعينة. كمّل إعداد الحساب الأول.' }, { status: 409 });
     }
 
-    const body = await request.json().catch(() => ({}));
-    if (!(await checkPassword(String(body?.password ?? '')))) {
+    const parsed = await readJson(request, loginSchema);
+    if (!parsed.ok) return parsed.response;
+
+    if (!(await checkPassword(parsed.data.password))) {
         noteFailure(key, 'login');
         logSecurityEvent('login_failed', { actor: hashKey(key), route: '/api/login' });
         return NextResponse.json({ ok: false, error: 'كلمة المرور غير صحيحة. راجعها وجرب تاني.' }, { status: 401 });

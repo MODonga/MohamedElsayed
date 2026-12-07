@@ -128,10 +128,12 @@ done
 [ -z "$bad" ] && ok API-01 "every public write has a per-address limit" || no API-01 "no limit:$bad"
 
 # --- HDR-02: CSP has no unsafe-inline / wildcard
-if grep -q "unsafe-inline" next.config.ts; then
-    no HDR-02 "CSP allows unsafe-inline (see docs/SECURITY-FINDINGS.md, open)"
+if grep "script-src" middleware.ts | grep -q "unsafe-inline"; then
+    no HDR-02 "script-src still allows unsafe-inline"
+elif grep -q "nonce-" middleware.ts && grep -q "strict-dynamic" middleware.ts; then
+    ok HDR-02 "per-request nonce CSP with strict-dynamic, no unsafe-inline for scripts"
 else
-    ok HDR-02 "no unsafe-inline in the CSP"
+    no HDR-02 "no nonce CSP in middleware.ts"
 fi
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

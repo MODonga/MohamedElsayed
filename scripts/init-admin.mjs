@@ -12,7 +12,7 @@ import fs from 'fs';
 import path from 'path';
 
 const root = process.cwd();
-const dataDir = path.join(root, 'data');
+const dataDir = process.env.DATA_DIR || path.join(root, 'data');
 const authFile = path.join(dataDir, 'auth.json');
 const tokenFile = path.join(dataDir, 'setup-token.json');
 

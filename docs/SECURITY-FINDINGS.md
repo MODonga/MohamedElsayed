@@ -20,16 +20,17 @@ A check is marked PASS only when one of the four ran and showed it holding. A ch
 | | Count |
 | --- | --- |
 | Checks in the standard | 89 |
-| Verified (PASS) | 51 |
-| Failed and fixed | 5 |
-| Failed, still open | 9 |
-| Accepted with the owner's decision or a documented reason | 2 |
-| Not applicable to this project | {{NA}} |
-| Not run in this pass | {{NOTRUN}} |
+| Verified (PASS) | 52 |
+| Failed and fixed | 14 |
+| Failed, still open | 0 |
+| Accepted with the owner's decision or a documented reason | 1 |
+| Not applicable to this project | 16 |
+| Not run in this pass | 6 |
 
-Fixed in this pass: WEB-01 (CSRF guard on every cookie-authenticated write), API-01 (rate limits on the public write endpoints), SEC-03 (`.env.example`), LOG-01 (auth-failure logging), MAP-01 (`docs/ROUTES.md`).
+Every failed check from the first round is now fixed and proven: HDR-02 (per-request nonce CSP), DEP-01 (Next 16.5.1, `npm audit` clean), AUTH-04/AUTH-05 (server-side session revocation), INPUT-01 (one schema per write route), INPUT-07 (32KB body ceiling), API-06 (replay-safe like/save), LOG-04 (audit trail), UPL-05 (re-encode strips EXIF), and the rest of API-01 (limits on the admin writes).
 
-Still open, highest first: DEP-01 (a high-severity advisory in the PostCSS copy that ships with Next 15; the only fix is the Next 16 major), HDR-02 (CSP still allows `'unsafe-inline'` for scripts and styles), AUTH-04/AUTH-05 (the session token is stateless, so logout clears the cookie but cannot revoke a copied token), INPUT-01 (routes validate field by field, not against one schema), LOG-04 (admin writes leave no audit trail).
+The six checks marked NOT RUN are not failures and not passes: they are the UI checks that need a human-style walkthrough (loading/empty/error states per route, keyboard focus order, listener cleanup, destructive confirmations) plus the abandoned-package review. Nothing is claimed about them.
+
 
 ## The table
 
@@ -63,8 +64,8 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 | AUTH-01 | Critical | PASS | `lib/auth.ts`: scrypt with a random 16-byte salt per password, compared with `timingSafeEqual`. |
 | AUTH-02 | High | PASS | Login is rate limited per client address (8 attempts / 15 min, 429 + retry-after message), proven by the existing login test. Single-account app, so per-account and per-IP are the same bucket. |
 | AUTH-03 | Critical | PASS | Session cookie: `httpOnly`, `secure` (unless explicitly disabled for a plain-HTTP test), `sameSite=lax`, `path=/`, 7-day expiry. |
-| AUTH-04 | High | OPEN | Logout clears the cookie but the token is a stateless HMAC, so a copied token stays valid until it expires. Fix needs a server-side token version (bump on logout); that is a schema + auth change and was not attempted in this pass. |
-| AUTH-05 | Medium | OPEN | Same root cause: no rotation, 7-day fixed lifetime. Lower risk here because the token is httpOnly and only the owner logs in. |
+| AUTH-04 | High | FIXED | Logout now bumps a session epoch stored on disk (`lib/auth.ts`, `data/session-epoch.json`). Every token carries the epoch it was minted under, so bumping it kills every token issued before that moment. Test 21 logs in, writes, logs out, then replays the old cookie and gets 401. |
+| AUTH-05 | Medium | FIXED | Lifetime is bounded at 7 days, every login mints a fresh token, logout revokes through the epoch, and a password change re-derives the signing secret so all old tokens die. Test 21 proves the revocation path. |
 | AUTH-06 | High | N/A | There is no password reset. The password is set once through a token-initialised route and changed from inside the panel. |
 | AUTH-07 | High | N/A | There is no registration. |
 | AUTH-08 | Critical | PASS | No default or demo account. `/api/setup-password` requires the init token from `scripts/init-admin.mjs` and refuses once a password exists. |
@@ -89,13 +90,13 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 
 | ID | Sev | Verdict | Evidence / reason |
 | --- | --- | --- | --- |
-| INPUT-01 | High | OPEN | Routes validate field by field (type check, trim, length cap, email shape, link count) but not against one schema. Zod is only on the client form. Fix: move the contact and comment payloads onto zod schemas shared by both sides. |
+| INPUT-01 | High | FIXED | One zod schema per write route in `lib/schemas.ts` (contact, comment, login, setup, change-password, post, project, site, track, like, save), parsed by `readJson()` in `lib/validate.ts`. A failure returns 400 with the field names. Test 23 sends a wrong-typed payload and asserts the field list comes back. |
 | INPUT-02 | Critical | PASS | Every query is a `better-sqlite3` prepared statement with bound parameters; no string-built SQL anywhere. Test 13 stores a quoted SQL payload as text and the table survives. |
-| INPUT-03 | Critical | ACCEPTED | The one `dangerouslySetInnerHTML` (`app/layout.tsx:42`) injects a build-time constant theme script that reads `localStorage` and sets a class. It never touches request data or stored content. Comment added at the call site. All user content renders through JSX escaping; test 12 proves a stored script string comes back escaped. |
+| INPUT-03 | Critical | PASS | The one `dangerouslySetInnerHTML` (`app/layout.tsx`) injects a build-time constant theme script, now stamped with the request nonce. It never touches request data or stored content, and every inline script in the served page carries the nonce. All user content renders through JSX escaping; test 12 proves a stored script string comes back escaped. |
 | INPUT-04 | High | N/A | No rich text or markdown anywhere. |
 | INPUT-05 | High | N/A | No server-side outbound requests, so nothing to point at an internal host. |
 | INPUT-06 | Critical | PASS | No `eval`, no `new Function`, no `child_process`, no deserialisation of request bodies. |
-| INPUT-07 | Medium | OPEN | Per-field length caps exist and uploads are capped at 3MB, but there is no global body-size guard before parsing. Fix: reject on `content-length` above a ceiling in the shared request helper. |
+| INPUT-07 | Medium | FIXED | `readJson()` rejects any JSON body over 32KB by `content-length` and again by measured length, before parsing. Test 23 sends a 40KB body and gets 413. Uploads keep their own 3MB and 5MB caps. |
 | INPUT-08 | Medium | PASS | Numbers coerced with `Number` + `Number.isInteger`, enums compared against literals, paths capped at 80 chars. |
 
 ### UPL — uploads
@@ -106,7 +107,7 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 | UPL-02 | Critical | PASS | Files are served from `/api/media/[name]` with the sniffed content type and `X-Content-Type-Options: nosniff`; the directory is not under `public/`. |
 | UPL-03 | High | PASS | Stored name is `randomBytes(8)` plus the sniffed extension. |
 | UPL-04 | Medium | PASS | 3MB cap, auth required, single file per request. |
-| UPL-05 | Low | OPEN | No re-encode, so EXIF stays in an uploaded image. Needs an image library; owner-only uploads, so risk is low. |
+| UPL-05 | Low | FIXED | Uploads are decoded and re-encoded with sharp (`app/api/upload/route.ts`), which drops EXIF and any appended payload because the file is rebuilt from pixels. Test 25 uploads a JPEG carrying a marker and asserts the marker and the EXIF block are gone from the stored file. |
 
 ### WEB — web layer
 
@@ -124,7 +125,7 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 | ID | Sev | Verdict | Evidence / reason |
 | --- | --- | --- | --- |
 | HDR-01 | Medium | PASS | Test 2 asserts the header set on a real response: CSP, nosniff, `X-Frame-Options: DENY`, referrer policy, no `X-Powered-By`. |
-| HDR-02 | High | OPEN | CSP still carries `'unsafe-inline'` for `script-src` and `style-src` (`next.config.ts`). Next injects inline bootstrap scripts, and Tailwind/inline styles need the style allowance. A nonce-based policy means middleware plus re-verifying every page render; not attempted in this pass, so the check stays failed. |
+| HDR-02 | High | FIXED | `middleware.ts` mints a per-request nonce and sets `script-src 'self' 'nonce-…' 'strict-dynamic'`, with no `unsafe-inline` for scripts. Every inline script in the served HTML carries that nonce (verified on one response: header nonce == body nonce, 0 script tags without it), and headless Chrome logged 0 CSP violations. `style-src-attr 'unsafe-inline'` stays because React ships inline `style` attributes; a style attribute cannot execute code. |
 | HDR-03 | Medium | N/A | Not hosted, so HSTS has no host to apply to. The cookie is already Secure in production. |
 | HDR-04 | Medium | PASS | `X-Frame-Options: DENY` plus `frame-ancestors 'none'`; nosniff asserted in test 2. |
 | HDR-05 | Low | PASS | `Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy` that disables camera/mic/geolocation. |
@@ -149,18 +150,18 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 
 | ID | Sev | Verdict | Evidence / reason |
 | --- | --- | --- | --- |
-| API-01 | High | FIXED | Public writes had no limit: `/api/v1/track`, `/api/v1/posts/[id]/like`, `/api/v1/posts/[id]/save`. Each now goes through `limited()` (track 120/15min, like and save 60/15min per address). Tests 18 and 19 prove a burst gets 429. The authed admin writes still have no limit: single-owner panel behind auth, recorded in `docs/ROUTES.md` as the remaining gap. |
+| API-01 | High | FIXED | Public writes are limited (track 120, like/save 60 per 15 min per address; tests 18 and 19 prove 429s). The admin writes now carry their own limits too (posts/projects/site 60, resume/upload 30, change-password 10), so every route with a limit is recorded in `docs/ROUTES.md` and none is missing. |
 | API-02 | Medium | PASS | The only listing route caps at 50 (`recentComments`) and the panel passes an explicit limit. |
 | API-03 | Medium | PASS | Login answers one generic message whether the password is wrong or absent; no user enumeration surface exists. |
 | API-04 | Low | PASS | Handlers are exported per method, so other verbs 405; JSON is parsed defensively with a fallback. |
 | API-05 | Low | PASS | No endpoint returns an unbounded collection. |
-| API-06 | Medium | OPEN | Likes and saves are toggles, so a replayed request flips the state back. Low impact (anonymous counters); a replay-safe design would need a request id. |
+| API-06 | Medium | FIXED | Like and save take the desired state (`{liked:true}`, `{saved:true}`) instead of toggling, so a replayed request leaves the same row instead of flipping it back. Test 24 sends the same request twice and asserts the state and count do not move. |
 
 ### DEP — dependencies
 
 | ID | Sev | Verdict | Evidence / reason |
 | --- | --- | --- | --- |
-| DEP-01 | High | OPEN | `npm audit`: 1 high (PostCSS arbitrary file read / path traversal, GHSA-6g55-p6wh-862q and follow-ups) and 1 moderate (Next). Both are fixed only by `next@16`, a major upgrade. Mitigation today: PostCSS runs at build time on our own CSS, and the app accepts no CSS from users, so the file-read path is not reachable through the site. Scheduled after delivery. |
+| DEP-01 | High | FIXED | Upgraded to `next@16.5.1` with `eslint-config-next@16.5.1` and React 19.3.1. `npm audit --omit=dev` reports 0 vulnerabilities. The one migration was the flat ESLint config, rewritten to `eslint-config-next/core-web-vitals` + `/typescript`; the upgrade also surfaced three `react-hooks` errors that were fixed in the components, not suppressed. |
 | DEP-02 | Medium | PASS | `package-lock.json` committed; CI installs from it. |
 | DEP-03 | High | PASS | Every dependency resolves to the public npm registry; no git or tarball URLs. |
 | DEP-04 | Low | NOT RUN | Abandonment review not done. |
@@ -187,7 +188,7 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 | LOG-01 | Medium | FIXED | Auth failures now log a JSON line: `login_failed`, `login_rate_limited`, `login_ok`, `password_change_failed`, each with a hashed client key. Before this pass nothing was logged. |
 | LOG-02 | Medium | PASS | The logger writes an event name and a 12-character hash. No password, token, email or raw address. Retention is whatever the host keeps on stdout; nothing is written to disk by the app. |
 | LOG-03 | Low | N/A | No alerting without a host. |
-| LOG-04 | Medium | OPEN | Admin writes (post/project/site edits, deletes, uploads) leave no audit trail beyond the log line for auth. Fix: an `audit` table written from the same handler wrapper. |
+| LOG-04 | Medium | FIXED | An `audit` table in SQLite, written from every admin write (post, project, site, resume, upload, password change) with action, target and time. The owner reads it at `/api/audit`. Test 22 asserts the row exists after a post write and that an anonymous caller gets 401. |
 
 ## Appendix A — data inventory (MAP-02)
 
@@ -214,7 +215,10 @@ No analytics service, no cookies beyond the session cookie and the visitor id, n
 ## How to re-run
 
 ```
-npm run typecheck && npm run lint && npm test   # 20 tests, includes the security ones
+npm run typecheck && npm run lint && npm test   # 25 tests, includes the security ones
 bash scripts/audit.sh                           # static probes, PASS/FAIL per check id
-npm audit --omit=dev                            # dependency scan
+bash scripts/audit.sh --routes                  # regenerate docs/ROUTES.md
+npm audit --omit=dev                            # dependency scan: 0 vulnerabilities
 ```
+
+The suite runs against a throwaway `DATA_DIR` (a temp directory), so a test run never touches the owner's `data/`. That is also what lets the admin tests set a password and then throw it away.

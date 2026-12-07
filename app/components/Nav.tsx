@@ -17,7 +17,10 @@ const links = [
 
 export default function Nav() {
     const pathname = usePathname();
-    const [open, setOpen] = useState(false);
+    // Open state is derived from the pathname it was opened on, so a route change
+    // closes the menu without an effect writing state on every navigation.
+    const [openAt, setOpenAt] = useState<string | null>(null);
+    const open = openAt === pathname;
     const [scrolled, setScrolled] = useState(false);
     const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
 
@@ -27,7 +30,6 @@ export default function Nav() {
         window.addEventListener('scroll', on, { passive: true });
         return () => window.removeEventListener('scroll', on);
     }, []);
-    useEffect(() => { setOpen(false); }, [pathname]);
 
     return (
         <header className={scrolled ? 'site-nav is-scrolled' : 'site-nav'}>
@@ -46,7 +48,7 @@ export default function Nav() {
                 </nav>
                 <div className="nav-tools">
                     <ThemeToggle />
-                    <button type="button" className="d-icon-btn nav-burger" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
+                    <button type="button" className="d-icon-btn nav-burger" onClick={() => setOpenAt(open ? null : pathname)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
                         {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
                     </button>
                 </div>
@@ -54,7 +56,7 @@ export default function Nav() {
             {open && (
                 <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile">
                     {links.map((l) => (
-                        <Link key={l.href} href={l.href} className={isActive(l.href) ? 'mobile-link is-active' : 'mobile-link'} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</Link>
+                        <Link key={l.href} href={l.href} onClick={() => setOpenAt(null)} className={isActive(l.href) ? 'mobile-link is-active' : 'mobile-link'} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</Link>
                     ))}
                 </nav>
             )}

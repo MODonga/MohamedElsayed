@@ -3,12 +3,13 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { skillLevels as seedSkills, experience as seedExperience } from '../app/data';
+import { dataPath } from './paths';
 
 export type Status = 'used' | 'learning' | 'pending' | 'curriculum';
 export type SkillGroup = { category: string; skills: { name: string; status: Status }[] };
 export type Site = { skills?: SkillGroup[]; experience?: string[]; resume?: string };
 
-const FILE = path.join(process.cwd(), 'data', 'site.json');
+const FILE = dataPath('site.json');
 
 export async function readSite(): Promise<Site> {
     try { return JSON.parse(await fs.readFile(FILE, 'utf8')) as Site; } catch { return {}; }

@@ -8,20 +8,21 @@ cannot drift from the code: re-run the script after adding a route.
 
 | Route | Methods | Auth | CSRF | Limit |
 | --- | --- | --- | --- | --- |
-| `/api/change-password` | POST | yes | yes | no |
+| `/api/audit` | GET | yes | n/a | no |
+| `/api/change-password` | POST | yes | yes | yes |
 | `/api/contact` | POST | no | yes | yes |
 | `/api/login` | POST | no | yes | yes |
 | `/api/logout` | POST | no | yes | no |
 | `/api/media-file/:name` | GET | no | n/a | no |
 | `/api/media/:name` | GET | no | n/a | no |
 | `/api/posts/:id` | DELETE | yes | yes | no |
-| `/api/posts` | POST | yes | yes | no |
+| `/api/posts` | POST | yes | yes | yes |
 | `/api/projects/:id` | DELETE | yes | yes | no |
-| `/api/projects` | POST | yes | yes | no |
-| `/api/resume` | POST, DELETE | yes | yes | no |
+| `/api/projects` | POST | yes | yes | yes |
+| `/api/resume` | POST, DELETE | yes | yes | yes |
 | `/api/setup-password` | POST | init token | yes | yes |
-| `/api/site` | PUT | yes | yes | no |
-| `/api/upload` | POST | yes | yes | no |
+| `/api/site` | PUT | yes | yes | yes |
+| `/api/upload` | POST | yes | yes | yes |
 | `/api/v1/comments/:id` | DELETE | yes | yes | no |
 | `/api/v1/posts/:id/comments` | GET, POST | no | yes | yes |
 | `/api/v1/posts/:id/like` | POST | no | yes | yes |
