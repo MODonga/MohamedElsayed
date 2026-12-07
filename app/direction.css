@@ -250,3 +250,21 @@ input:not([type='checkbox']):not([type='radio']), textarea, select {
 }
 input:focus, textarea:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px var(--tint); }
 .timeline-item { padding: var(--s-4) var(--s-5); }
+
+/* ---------- 19. One reading edge, from the review ---------- */
+/* The intro was a two-column editorial grid: heading at the right, text far
+   left, link floating between them. Stack it so heading, text and link all
+   start at the RTL edge, with a readable measure. */
+.intro-grid { display: block; }
+.intro-grid > * + * { margin-top: var(--s-4); }
+.intro-grid .lead, .intro-grid .lead-sub { max-width: 44em; text-align: right; margin-inline-start: 0; }
+.intro-grid .text-link2 { display: inline-flex; margin-top: var(--s-3); }
+/* Feature and requirement lists authored LTR must still start at the right. */
+[dir='rtl'] .feat[dir='ltr'], [dir='rtl'] .list2[dir='ltr'], [dir='rtl'] ol[dir='ltr'], [dir='rtl'] ul[dir='ltr'] { direction: rtl; text-align: right; }
+[dir='rtl'] .h3[dir='ltr'], [dir='rtl'] .h4[dir='ltr'] { text-align: right; }
+/* tighten the run between sections */
+.d-section { padding-block: clamp(36px, 4.6vw, 64px); }
+
+/* A dir="ltr" flex row starts at the block's left edge; in an RTL page the
+   chips must begin at the right, with the Arabic status badge first. */
+[dir='rtl'] .chips2[dir='ltr'], [dir='rtl'] .chips[dir='ltr'] { flex-direction: row-reverse; justify-content: flex-start; }
