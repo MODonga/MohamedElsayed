@@ -170,3 +170,29 @@ test('concurrency: parallel likes from one visitor never 500', async () => {
         fetch(`${BASE}/api/v1/posts/${POST}/like`, { method: 'POST', headers: { cookie } })));
     for (const c of calls) assert.ok(c.status < 500, 'no server error under concurrent toggles');
 });
+
+test('contact: a valid message is accepted', async () => {
+    const r = await fetch(BASE + '/api/contact', {
+        method: 'POST',
+        headers: hdrs(),
+        body: JSON.stringify({ name: 'محمد', email: 'm.elsayed@example.com', message: 'رسالة تجريبية من الاختبار.' }),
+    });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).ok, true);
+});
+
+test('no broken internal links or images on the public pages', async () => {
+    const pages = ['/', '/about', '/projects', '/projects/p1', '/posts', `/posts/${POST}`, '/contact'];
+    const urls = new Set();
+    for (const p of pages) {
+        const html = await (await fetch(BASE + p)).text();
+        for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) urls.add(m[1]);
+    }
+    const broken = [];
+    for (const u of urls) {
+        if (u.startsWith('/_next') || u.startsWith('/panel')) continue;
+        const r = await fetch(BASE + u);
+        if (r.status >= 400) broken.push(u + ' -> ' + r.status);
+    }
+    assert.deepEqual(broken, [], 'broken: ' + broken.join(', '));
+});
