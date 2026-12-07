@@ -19,3 +19,13 @@ jobs:
       - run: npm test
         env:
           COOKIE_SECURE: '0'
+
+      - name: UI audit (UI-01, UI-03, UI-06)
+        env:
+          COOKIE_SECURE: '0'
+          DATA_DIR: /tmp/portfolio-data
+        run: |
+          mkdir -p /tmp/portfolio-data
+          (npm start -- -p 3000 > /tmp/app.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3000/ > /dev/null && break; sleep 1; done
+          BASE_URL=http://127.0.0.1:3000 node scripts/ui-audit.mjs

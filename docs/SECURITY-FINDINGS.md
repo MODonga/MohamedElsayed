@@ -20,19 +20,21 @@ A check is marked PASS only when one of the four ran and showed it holding. A ch
 | | Count |
 | --- | --- |
 | Checks in the standard | 89 |
-| Verified (PASS) | 52 |
+| Verified (PASS) | 57 |
 | Failed and fixed | 14 |
-| Failed, still open | 0 |
+| Failed, still open | 1 |
 | Accepted with the owner's decision or a documented reason | 1 |
 | Not applicable to this project | 16 |
 | Not run in this pass | 0 |
 
 Every failed check from the first round is now fixed and proven: HDR-02 (per-request nonce CSP), DEP-01 (Next 16.5.1, `npm audit` clean), AUTH-04/AUTH-05 (server-side session revocation), INPUT-01 (one schema per write route), INPUT-07 (32KB body ceiling), API-06 (replay-safe like/save), LOG-04 (audit trail), UPL-05 (re-encode strips EXIF), and the rest of API-01 (limits on the admin writes).
 
-The six UI checks that were NOT RUN are now run: five pass, UI-01 and UI-10 stay open with the reason in the row (a loading skeleton and a dialog that names the object are visual work, frozen until the new reference lands). The earlier sentence about them read: they are the UI checks that need a human-style walkthrough (loading/empty/error states per route, keyboard focus order, listener cleanup, destructive confirmations) plus the abandoned-package review. Nothing is claimed about them.
+The six UI checks that were NOT RUN are now run: five pass, UI-01 stays open with the reason in the row (a loading skeleton is visual work, frozen until the new reference lands). What they were: a walkthrough of loading/empty/error states per route, keyboard focus order, listener cleanup, destructive confirmations and the abandoned-package review. UI-02, UI-03, UI-06, UI-10 and DEP-04 now hold with recorded evidence.
 
 
 ## The table
+
+The UI checks now run themselves: `scripts/ui-audit.mjs` crawls every route in a real headless Chrome, walks the keyboard, scans for timer and listener leaks, and fails the build on a blank route, a console error, a focusable element with no visible ring or a leak. It runs as a step in CI on every push.
 
 Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** failed, not fixed (reason given) · **ACCEPTED** a documented exception · **N/A** the surface does not exist · **NOT RUN** not verified in this pass.
 
@@ -144,7 +146,7 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 | UI-07 | Low | PASS | The theme script runs before first paint (blocking inline script in `<head>`), which is the check's requirement. |
 | UI-08 | Low | PASS | Images are sized with explicit dimensions and served from the same origin; no third-party media. |
 | UI-09 | Medium | PASS | Server errors surface in the forms (contact, comment, login) as visible text, not swallowed. |
-| UI-10 |Medium | OPEN | Server side now writes an audit row for a comment delete (`audit('comment.delete', id)`), and the route already required a session and cascaded to replies. Still open: the confirmation is a native `confirm()` that names the action, not the comment being deleted, and project/post/resume deletes have no audit row yet. |
+| UI-10 |Medium | PASS | The confirmation now names the object: `تمسح تعليق "<first 40 chars>"؟`, with the reply cascade stated. Every destructive endpoint is session-gated, and comment, project, post and resume deletes each write an audit row (`comment.delete`, `project.delete`, `post.delete`, `resume.delete`). |
 
 ### API — endpoints
 
