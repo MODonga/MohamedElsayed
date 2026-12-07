@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Space_Grotesk, Inter, Alexandria, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
+import { Instrument_Serif, Amiri, Rubik, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
 import './tailwind.css';
 import './globals.css';
 import './design.css';
+import './direction.css';
 import ThemeProvider from './components/ThemeProvider';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import Tracker from './components/Tracker';
 
-const space = Space_Grotesk({ subsets: ['latin'], weight: ['500', '700'], variable: '--f-space' });
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--f-inter' });
-const alexandria = Alexandria({ subsets: ['arabic', 'latin'], weight: ['500', '600', '700'], variable: '--f-alex' });
+// Instrument Serif stands in for Aime, the commercial face in the approved preview.
+const aime = Instrument_Serif({ subsets: ['latin'], weight: ['400'], variable: '--f-aime', display: 'swap' });
+const rubik = Rubik({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--f-rubik', display: 'swap' });
+const amiri = Amiri({ subsets: ['arabic', 'latin'], weight: ['400', '700'], variable: '--f-amiri', display: 'swap' });
 const plex = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600'], variable: '--f-plex' });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono' });
 
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
     twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = { themeColor: '#15171C', colorScheme: 'light dark' };
+export const viewport: Viewport = { themeColor: '#F4F1EA', colorScheme: 'light' };
 
 const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
 
@@ -48,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
                 <noscript><style nonce={nonce}>{`[style*="opacity: 0"],[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style></noscript>
             </head>
-            <body className={`${space.variable} ${inter.variable} ${alexandria.variable} ${plex.variable} ${mono.variable}`}>
+            <body className={`${aime.variable} ${amiri.variable} ${rubik.variable} ${plex.variable} ${mono.variable}`}>
                 <a href="#main" className="skip-link">انتقل للمحتوى</a>
                 <ThemeProvider>
                     <Tracker />

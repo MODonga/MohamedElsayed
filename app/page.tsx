@@ -3,9 +3,9 @@ import { ArrowUpRight, Layers, Code, Boxes, Package, Database, Wrench } from 'lu
 import { homeIntro, journey, brand, categoryOf, homePostTitles, techStackNote } from './data';
 import { readContent } from '../lib/store';
 import { getSkills } from '../lib/site';
-import { Reveal, MaskLines, Parallax, Magnetic } from './components/Motion';
+import { Reveal, Magnetic } from './components/Motion';
 import SectionHeading from './components/SectionHeading';
-import ProjectCard from './components/ProjectCard';
+import { Stamp, DrawLine, SectionPills, Marquee } from './components/Live';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,41 +19,34 @@ export default async function Home() {
     const { projects, posts } = await readContent();
     const skillLevels = await getSkills();
     const groups = skillLevels.map((g) => ({ category: g.category, skills: g.skills.filter((s) => s.status !== 'pending') })).filter((g) => g.skills.length);
+    const sectionPills = [
+        { n: '01', label: 'نبذة', href: '#intro' },
+        { n: '02', label: 'شغل', href: '#work' },
+        { n: '03', label: 'مهارات', href: '#stack' },
+        { n: '04', label: 'تواصل', href: '#contact' },
+    ];
+    const marqueeItems = Array.from(new Set(projects.flatMap((p) => p.stack))).slice(0, 14);
     return (
         <>
-            <section className="hero2" dir="ltr">
-                <div className="d-wrap">
-                    <div className="hero2-top">
-                        <span className="avail"><span className="avail-dot" aria-hidden />Available for work</span>
-                        <span className="caption">Cairo, Egypt</span>
+            <section className="hero-d">
+                <div className="d-wrap hero-d-inner">
+                    <div className="hero-rail" aria-hidden>
+                        <span>PORTFOLIO / 2026</span>
+                        <Stamp />
                     </div>
-                    <h1 className="hero-heading" aria-label={brand.heroLine.join(' ')}>
-                        <MaskLines lines={brand.heroLine.slice(0, 2)} />
-                        <MaskLines lines={brand.heroLine.slice(2)} className="is-lime" />
-                    </h1>
-                    <div className="hero2-bottom">
-                        <div className="hero2-left">
-                            <p className="hero-title2">Full Stack Web &amp; Mobile Developer</p>
-                            <div className="btn-row">
-                                <Magnetic><Link href="/projects" className="d-btn d-btn-primary">استكشف مشاريعي <ArrowUpRight size={18} aria-hidden /></Link></Magnetic>
-                                <Magnetic><Link href="/about" className="d-btn d-btn-outline">تعرّف عليّ</Link></Magnetic>
-                            </div>
-                        </div>
-                        <p className="hero-ar" dir="rtl">{brand.heroAr}</p>
+                    <div className="hero-main">
+                        <p className="hero-kicker">مطوّر ويب <i>·</i> فول ستاك <i>·</i> القاهرة</p>
+                        <h1 className="name-ar">محمد السيد</h1>
+                        <p className="name-lat" dir="ltr">Mohamed Elsayed</p>
+                        <DrawLine />
+                        <p className="hero-lede">بابني ويب كامل: واجهة نظيفة، باك إند مقفول، وتجربة بتتحرك في مكانها. تحت، كل حاجة بتتحرك فعليًا على الصفحة دي.</p>
+                        <SectionPills items={sectionPills} />
                     </div>
                 </div>
-                <Parallax className="hero-art" amount={50}>
-                    <svg viewBox="0 0 400 400" fill="none" aria-hidden>
-                        <circle cx="260" cy="150" r="130" fill="var(--lime)" opacity="0.92" />
-                        <circle cx="260" cy="150" r="130" stroke="var(--ink)" strokeOpacity=".18" />
-                        <rect x="40" y="200" width="190" height="150" rx="28" stroke="var(--ink)" strokeOpacity=".35" strokeWidth="1.5" />
-                        <path d="M70 250h110M70 280h70M70 310h90" stroke="var(--ink)" strokeOpacity=".35" strokeWidth="1.5" strokeLinecap="round" />
-                        <text x="262" y="182" textAnchor="middle" fontFamily="var(--f-space)" fontWeight="700" fontSize="96" fill="#15171C">ME</text>
-                    </svg>
-                </Parallax>
+                <div className="d-wrap"><Marquee items={marqueeItems} /></div>
             </section>
 
-            <section className="d-section">
+            <section className="d-section" id="intro">
                 <div className="d-wrap intro-grid">
                     <Reveal><SectionHeading index="01" title="Introduction" /></Reveal>
                     <Reveal delay={100}>
@@ -64,16 +57,34 @@ export default async function Home() {
                 </div>
             </section>
 
-            <section className="d-section">
+            <section className="d-section" id="work">
                 <div className="d-wrap">
                     <Reveal><SectionHeading index="02" title="Featured Projects" sub={brand.projectsSub} /></Reveal>
-                    <div className="grid-2">
-                        {projects.slice(0, 2).map((p, i) => <Reveal key={p.id} delay={i * 120}><ProjectCard project={p} index={i} long /></Reveal>)}
+                    <div className="panel-wrap">
+                        <ol className="panel-list">
+                        {projects.map((p, i) => (
+                            <li key={p.id}>
+                                <details className="panel">
+                                    <summary>
+                                        <span className="panel-idx">{String(i + 1).padStart(2, '0')}</span>
+                                        <span className="panel-title">{p.title}</span>
+                                        <span className="panel-cat" dir="ltr">{p.category || 'Project'}</span>
+                                        <span className="panel-mark" aria-hidden />
+                                    </summary>
+                                    <div className="panel-body">
+                                        <p>{p.summary || p.detail}</p>
+                                        <div className="chips2" dir="ltr">{p.stack.map((t) => <span key={t} className="badge">{t}</span>)}</div>
+                                        <Link href={`/projects/${p.id}`} className="text-link2" dir="ltr">تفاصيل المشروع ↗</Link>
+                                    </div>
+                                </details>
+                            </li>
+                        ))}
+                    </ol>
                     </div>
                 </div>
             </section>
 
-            <section className="d-section">
+            <section className="d-section" id="stack">
                 <div className="d-wrap">
                     <Reveal><SectionHeading index="03" title="Tech Stack" sub={brand.stackSub} /><p className="caption tech-note">{techStackNote}</p></Reveal>
                     <div className="grid-stack">
@@ -90,7 +101,7 @@ export default async function Home() {
                 </div>
             </section>
 
-            <section className="d-section">
+            <section className="d-section" id="journey">
                 <div className="d-wrap">
                     <Reveal><SectionHeading index="04" title="Personal Journey" /></Reveal>
                     <ol className="journey">
@@ -106,7 +117,7 @@ export default async function Home() {
                 </div>
             </section>
 
-            <section className="d-section">
+            <section className="d-section" id="posts">
                 <div className="d-wrap">
                     <Reveal><SectionHeading index="05" title="Latest Posts" sub={brand.postsSub} /></Reveal>
                     <div className="grid-3">
@@ -123,7 +134,7 @@ export default async function Home() {
                 </div>
             </section>
 
-            <section className="d-section">
+            <section className="d-section" id="contact">
                 <div className="d-wrap">
                     <Reveal>
                         <div className="cta2">
