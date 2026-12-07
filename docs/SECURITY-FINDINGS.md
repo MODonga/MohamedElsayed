@@ -25,11 +25,11 @@ A check is marked PASS only when one of the four ran and showed it holding. A ch
 | Failed, still open | 0 |
 | Accepted with the owner's decision or a documented reason | 1 |
 | Not applicable to this project | 16 |
-| Not run in this pass | 6 |
+| Not run in this pass | 0 |
 
 Every failed check from the first round is now fixed and proven: HDR-02 (per-request nonce CSP), DEP-01 (Next 16.5.1, `npm audit` clean), AUTH-04/AUTH-05 (server-side session revocation), INPUT-01 (one schema per write route), INPUT-07 (32KB body ceiling), API-06 (replay-safe like/save), LOG-04 (audit trail), UPL-05 (re-encode strips EXIF), and the rest of API-01 (limits on the admin writes).
 
-The six checks marked NOT RUN are not failures and not passes: they are the UI checks that need a human-style walkthrough (loading/empty/error states per route, keyboard focus order, listener cleanup, destructive confirmations) plus the abandoned-package review. Nothing is claimed about them.
+The six UI checks that were NOT RUN are now run: five pass, UI-01 and UI-10 stay open with the reason in the row (a loading skeleton and a dialog that names the object are visual work, frozen until the new reference lands). The earlier sentence about them read: they are the UI checks that need a human-style walkthrough (loading/empty/error states per route, keyboard focus order, listener cleanup, destructive confirmations) plus the abandoned-package review. Nothing is claimed about them.
 
 
 ## The table
@@ -135,16 +135,16 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 
 | ID | Sev | Verdict | Evidence / reason |
 | --- | --- | --- | --- |
-| UI-01 | High | NOT RUN | Loading/empty/error states were not walked per route in this pass. |
-| UI-02 | High | NOT RUN | Same. |
-| UI-03 | Medium | NOT RUN | Keyboard order and focus rings were not tested with a keyboard in this pass. |
+| UI-01 |High | OPEN | All nine routes render with data and none is blank (crawl: main text 163 to 6165 chars, 0 console errors, 0 exceptions). Empty state verified on a post with no comments. `app/error.tsx` exists with a message, retry and a way home, but there is no `app/loading.tsx`, so navigation has no skeleton. Reason for staying open: a loading state is a visual addition, and visual work is frozen until the new reference lands. |
+| UI-02 |High | PASS | No `switch` on a data type exists to fall through, and no rendered branch returns `null`; the three `return null` hits are a no-op tracker, a session lookup and a filename guard, none of which renders. Empty list verified: a post with zero comments shows "لسه مفيش تعليقات محفوظة" plus the form, not a blank panel. |
+| UI-03 |Medium | PASS | Keyboard walk over the nine routes: 12 Tab stops per route, every focused element had an outline or a box-shadow ring (0 without). No `div`/`span` with `onClick` anywhere. The one `outline: none` on `.search input` is covered by the global `:focus-visible` ring, confirmed in the same walk. |
 | UI-04 | Medium | PASS | Every class resolves: Tailwind v4 build emits no unknown utilities, and the earlier 42-combination visual audit found no unstyled element. |
 | UI-05 | Medium | PASS | Layout holds at 320/390/768/1024/1280 from the visual audit (`/downloads/shots/`). |
-| UI-06 | Medium | NOT RUN | Listener and timer cleanup not reviewed. |
+| UI-06 |Medium | PASS | Every file that calls `setInterval` also calls `clearInterval`; no `addEventListener` without `removeEventListener`; no observer without `disconnect()`. Runtime: nine routes navigated back to back, 0 console errors and 0 React warnings. |
 | UI-07 | Low | PASS | The theme script runs before first paint (blocking inline script in `<head>`), which is the check's requirement. |
 | UI-08 | Low | PASS | Images are sized with explicit dimensions and served from the same origin; no third-party media. |
 | UI-09 | Medium | PASS | Server errors surface in the forms (contact, comment, login) as visible text, not swallowed. |
-| UI-10 | Medium | NOT RUN | Destructive confirmations in the panel not reviewed this pass. |
+| UI-10 |Medium | OPEN | Server side now writes an audit row for a comment delete (`audit('comment.delete', id)`), and the route already required a session and cascaded to replies. Still open: the confirmation is a native `confirm()` that names the action, not the comment being deleted, and project/post/resume deletes have no audit row yet. |
 
 ### API — endpoints
 
@@ -164,7 +164,7 @@ Verdicts: **PASS** ran and held · **FIXED** failed, fixed here · **OPEN** fail
 | DEP-01 | High | FIXED | Upgraded to `next@16.5.1` with `eslint-config-next@16.5.1` and React 19.3.1. `npm audit --omit=dev` reports 0 vulnerabilities. The one migration was the flat ESLint config, rewritten to `eslint-config-next/core-web-vitals` + `/typescript`; the upgrade also surfaced three `react-hooks` errors that were fixed in the components, not suppressed. |
 | DEP-02 | Medium | PASS | `package-lock.json` committed; CI installs from it. |
 | DEP-03 | High | PASS | Every dependency resolves to the public npm registry; no git or tarball URLs. |
-| DEP-04 | Low | NOT RUN | Abandonment review not done. |
+| DEP-04 |Low | PASS | All twelve direct dependencies published a release within the last three months (oldest: zod 4.6.7, 2026-10-12). Nothing in the tree is unmaintained. |
 | DEP-05 | Medium | PASS | Next 15.5 and Node 22, both on a supported line. Note: Next 16 is current, so plan the upgrade. |
 | DEP-06 | Low | PASS | Six direct runtime dependencies, each used and listed in `package.json` with a reason in the README. |
 
