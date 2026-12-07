@@ -61,7 +61,7 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .lead-sub { color: var(--ink-2); font-size: 17px; max-width: 36em; margin: 16px 0 0; }
 .section-heading { margin-bottom: 40px; }
 .section-sub { color: var(--ink-2); margin: 10px 0 0; }
-.text-link2 { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-weight: 500; transition: gap .2s ease; margin-top: 16px; }
+.text-link2 { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); text-decoration: none; font-weight: 500; transition: gap .2s ease; margin-top: 10px; margin-bottom: -6px; padding-block: 6px; }
 .text-link2:hover { gap: 10px; text-decoration: underline; text-underline-offset: 5px; }
 
 /* Buttons */
@@ -240,7 +240,7 @@ textarea.field-input { resize: vertical; }
 .contact-list li { display: flex; gap: 10px; align-items: center; }
 .contact-list .text-link2 { margin: 0; }
 @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
-.hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+.hp { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
 .skel { background: linear-gradient(90deg, var(--card) 25%, var(--card-2) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: var(--r1); margin-bottom: 16px; }
 .skel-title { height: 56px; width: 40%; } .skel-line { height: 20px; width: 60%; } .skel-card { height: 160px; }
 @keyframes shimmer { to { background-position: -200% 0; } }
@@ -274,7 +274,7 @@ textarea.field-input { resize: vertical; }
 .case-hero .caption a { text-decoration: underline; text-underline-offset: 3px; }
 
 input::placeholder, textarea::placeholder { color: var(--ink-2); opacity: .85; }
-.post-ol { display: block; padding-inline-start: 1.9em; }
-.post-ol li { white-space: pre-line; margin: 0 0 10px; }
+.post-ol { display: block; padding-inline-start: 0; list-style: none; }
+.post-ol li { display: flex; gap: 10px; align-items: flex-start; white-space: pre-line; margin: 0 0 10px; counter-increment: pitem; }
 .post-ol li:last-child { margin-bottom: 0; }
-.post-ol li::marker { color: var(--accent); font-weight: 700; }
+.post-ol li::before { content: counter(pitem) '.'; direction: ltr; unicode-bidi: isolate; flex: 0 0 auto; min-width: 1.4em; text-align: right; color: var(--accent); font-weight: 700; }

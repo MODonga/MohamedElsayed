@@ -750,7 +750,7 @@ button.chip { font: inherit; font-size: 13px; cursor: pointer; }
 textarea.input { resize: vertical; }
 .input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .form-ok { color: var(--teal); font-weight: 600; margin: 0; }
-.hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+.hp { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
 .msg-list { display: grid; gap: 12px; margin-bottom: 8px; }
 .msg { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; }
 .msg-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }

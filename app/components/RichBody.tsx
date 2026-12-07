@@ -24,7 +24,8 @@ function Block({ text }: { text: string }) {
                 i++;
             }
             out.push(
-                <ol key={`ol${i}`} dir="rtl" start={start} className="list2 post-list post-ol">
+                <ol key={`ol${i}`} dir="rtl" start={start} className="list2 post-list post-ol"
+                    style={{ counterReset: `pitem ${start - 1}` }}>
                     {items.map((it, j) => <li key={j}>{it.filter(Boolean).join('\n')}</li>)}
                 </ol>,
             );
