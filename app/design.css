@@ -86,6 +86,8 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 13px; font-weight: 500; color: var(--ink); background: transparent; }
 .badge-solid { background: var(--lime); border-color: var(--lime); color: var(--on-lime); }
 .chips2 { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge-cur { border-style: dashed; border-color: var(--line-strong); color: var(--ink-2); }
+.tech-note { margin-top: 12px; max-width: 70ch; }
 .panel2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
 .list2 { margin: 0; padding-inline-start: 20px; display: grid; gap: 10px; color: var(--ink-2); }
 .list2 li::marker { color: var(--accent); }

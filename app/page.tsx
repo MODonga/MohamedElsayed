@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight, Server, Layout, Smartphone, Database, Wrench } from 'lucide-react';
-import { homeIntro, journey, brand, categoryOf, homePostTitles } from './data';
+import { ArrowUpRight, Layers, Code, Boxes, Package, Database, Wrench } from 'lucide-react';
+import { homeIntro, journey, brand, categoryOf, homePostTitles, techStackNote } from './data';
 import { readContent } from '../lib/store';
 import { getSkills } from '../lib/site';
 import { Reveal, MaskLines, Parallax, Magnetic } from './components/Motion';
@@ -10,7 +10,8 @@ import ProjectCard from './components/ProjectCard';
 export const dynamic = 'force-dynamic';
 
 const icons: Record<string, React.ReactNode> = {
-    Backend: <Server size={20} aria-hidden />, Frontend: <Layout size={20} aria-hidden />, Mobile: <Smartphone size={20} aria-hidden />,
+    Fields: <Layers size={20} aria-hidden />, Languages: <Code size={20} aria-hidden />,
+    Frameworks: <Boxes size={20} aria-hidden />, 'Libraries & Testing': <Package size={20} aria-hidden />,
     Databases: <Database size={20} aria-hidden />, Tools: <Wrench size={20} aria-hidden />,
 };
 
@@ -74,14 +75,14 @@ export default async function Home() {
 
             <section className="d-section">
                 <div className="d-wrap">
-                    <Reveal><SectionHeading index="03" title="Tech Stack" sub={brand.stackSub} /></Reveal>
+                    <Reveal><SectionHeading index="03" title="Tech Stack" sub={brand.stackSub} /><p className="caption tech-note">{techStackNote}</p></Reveal>
                     <div className="grid-stack">
                         {groups.map((g, i) => (
                             <Reveal key={g.category} delay={i * 70}>
                                 <div className="skill-card2">
                                     <span className="skill-icon">{icons[g.category]}</span>
                                     <h3 className="h4" dir="ltr">{g.category}</h3>
-                                    <div className="chips2" dir="ltr">{g.skills.map((s) => <span key={s.name} className="badge">{s.name}</span>)}</div>
+                                    <div className="chips2" dir="ltr">{g.skills.map((s) => <span key={s.name} className={s.status === 'curriculum' ? 'badge badge-cur' : 'badge'}>{s.name}</span>)}</div>
                                 </div>
                             </Reveal>
                         ))}

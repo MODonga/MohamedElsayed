@@ -63,12 +63,12 @@ export const projects = [
         alt: '',
         status: 'قيد التطوير',
         category: 'Learning Platform / Full-Stack Web Application',
-        repo: 'https://github.com/MODonga/masar',
         implemented: [
             '11 مجال و134 مرحلة و877 مصدر و606 درس و1818 سؤال.',
             'كل درس فيه مثال متشغّل فعلًا، والمخرجات متسجلة من التشغيل نفسه مش مكتوبة بالإيد.',
             'اختبار لكل مرحلة من بنك أسئلة المحطة، والنجاح 90% بدون مؤقت.',
             '588 درس من 606 اتشغّلوا فعلًا واتأكدت مخرجاتهم، و18 درس Odoo لسه draft لأنهم اتشغلوا على جهاز المؤلف مش متحققين تلقائيًا.',
+            '37 اختبار vitest و8 اختبارات Playwright و23 درس محرك، كلهم ناجحين على CI في GitHub (23 من 23 بدون أي اختلاف).',
             'المنصة RTL بالكامل، والمرحلة مش بتفتح غير لما اللي قبلها يخلص.',
         ],
         detail: 'منصة تعلّم بتحوّل المنهج لمسارات ومراحل: كل مرحلة فيها مواضيع بمصادرها، ودروس بأمثلة متشغّلة، واختبار من بنك أسئلة. المحتوى الحالي 11 مجال و134 مرحلة و877 مصدر و606 درس و1818 سؤال.',
@@ -375,45 +375,78 @@ export const socialLinks = [
     { key: 'whatsapp', label: 'WhatsApp', url: '' },
 ];
 
-// "used" = backed by work already shown on the site (the car platform).
-// "pending" = listed in the requirements doc, level not confirmed yet, so it
-// stays hidden until Mohamed says which group it belongs to.
-export const skillLevels: { category: string; skills: { name: string; status: 'used' | 'learning' | 'pending' }[] }[] = [
+// "used" = backed by a real project of his: the car platform, Masar, or this site.
+// "curriculum" = appears in the Masar Backend curriculum (content/backend.json in
+// the masar repo) and is not yet backed by a project of his. Shown as a topic he
+// studied, never as hands-on experience.
+// "pending" = level not confirmed yet, so it stays hidden.
+export const skillLevels: { category: string; skills: { name: string; status: 'used' | 'learning' | 'pending' | 'curriculum' }[] }[] = [
     {
-        category: 'Backend',
+        category: 'Fields',
         skills: [
-            { name: 'PHP', status: 'used' }, { name: 'Laravel', status: 'used' },
-            { name: 'REST API', status: 'used' }, { name: 'Sanctum', status: 'used' },
-            { name: 'Node.js', status: 'used' }, { name: 'Express.js', status: 'used' },
+            { name: 'Backend Development', status: 'used' },
+            { name: 'Web Development', status: 'used' },
+            { name: 'Mobile Development', status: 'used' },
+            { name: 'Databases', status: 'used' },
+            { name: 'API Design', status: 'used' },
+            { name: 'Security', status: 'curriculum' },
+            { name: 'Testing & QA', status: 'curriculum' },
+            { name: 'DevOps & Deployment', status: 'curriculum' },
+            { name: 'System Design', status: 'curriculum' },
+            { name: 'Performance & Scalability', status: 'curriculum' },
         ],
     },
     {
-        category: 'Frontend',
+        category: 'Languages',
         skills: [
-            { name: 'React', status: 'used' }, { name: 'Next.js', status: 'used' }, { name: 'TypeScript', status: 'used' },
-            { name: 'HTML', status: 'used' }, { name: 'CSS', status: 'used' }, { name: 'JavaScript', status: 'used' },
-            { name: 'Tailwind CSS', status: 'used' },
+            { name: 'PHP', status: 'used' }, { name: 'TypeScript', status: 'used' },
+            { name: 'JavaScript', status: 'used' }, { name: 'SQL', status: 'used' },
+            { name: 'Bash', status: 'curriculum' },
         ],
     },
     {
-        category: 'Mobile',
-        skills: [{ name: 'React Native', status: 'used' }, { name: 'Flutter', status: 'pending' }],
+        category: 'Frameworks',
+        skills: [
+            { name: 'Laravel', status: 'used' }, { name: 'Next.js', status: 'used' },
+            { name: 'React', status: 'used' }, { name: 'Node.js', status: 'used' },
+            { name: 'React Native', status: 'used' },
+            { name: 'NestJS', status: 'curriculum' },
+        ],
+    },
+    {
+        category: 'Libraries & Testing',
+        skills: [
+            { name: 'Prisma', status: 'used' }, { name: 'Playwright', status: 'used' },
+            { name: 'Vitest', status: 'used' },
+            { name: 'Eloquent ORM', status: 'curriculum' }, { name: 'PHPUnit', status: 'curriculum' },
+            { name: 'Pest', status: 'curriculum' }, { name: 'Mockery', status: 'curriculum' },
+            { name: 'PHPStan / Larastan', status: 'curriculum' }, { name: 'OpenAPI (Swagger)', status: 'curriculum' },
+        ],
     },
     {
         category: 'Databases',
         skills: [
-            { name: 'MySQL', status: 'used' },
-            { name: 'PostgreSQL', status: 'used' }, { name: 'Redis', status: 'used' },
+            { name: 'MySQL', status: 'used' }, { name: 'PostgreSQL', status: 'used' },
+            { name: 'SQLite', status: 'used' }, { name: 'Redis', status: 'used' },
+            { name: 'MongoDB', status: 'curriculum' },
         ],
     },
     {
         category: 'Tools',
         skills: [
             { name: 'Git', status: 'used' }, { name: 'GitHub', status: 'used' },
-            { name: 'Postman', status: 'used' }, { name: 'Docker', status: 'used' }, { name: 'OAuth 2.0', status: 'used' },
+            { name: 'Docker', status: 'used' }, { name: 'Postman', status: 'used' },
+            { name: 'OAuth 2.0', status: 'used' },
+            { name: 'GitHub Actions', status: 'curriculum' }, { name: 'Composer', status: 'curriculum' },
+            { name: 'Nginx', status: 'curriculum' }, { name: 'RabbitMQ / Kafka', status: 'curriculum' },
+            { name: 'Burp Suite', status: 'curriculum' }, { name: 'OWASP ZAP', status: 'curriculum' },
+            { name: 'Linux / VPS', status: 'curriculum' },
         ],
     },
 ];
+
+export const techStackNote = 'الشيب الملوّن = تقنية اشتغلت بيها في مشروع حقيقي. الشيب الفاتح = موضوع اتدرس في منهج مسار ولسه مش مربوط بمشروع، فمش بيتحسب خبرة شغل.';
+
 
 // Maps the existing post topics to the categories in the requirements doc.
 export const postCategories: Record<string, string> = {
@@ -462,7 +495,7 @@ export const brand = {
     ctaAr: 'عندك فكرة مشروع، أو محتاج حد يساعدك تحوّل فكرة موجودة لحاجة شغالة؟ تعالى نتكلم. نشوف المطلوب، ونفهم التفاصيل، ونحدد نقدر نعمل إيه.',
     footerAr: 'أنا محمد السيد، Full Stack Web & Mobile Developer. بحب أبني حاجات ليها لازمة، وأفهم اللي بيحصل ورا الكواليس، حتى لو الكواليس دي فيها Bug مستنيلي من امبارح.',
     projectsSub: 'مش هحط 20 مشروع لمجرد إن الصفحة تبان مليانة. دي نماذج من شغلي، وكل مشروع فيهم وراه فكرة وتفاصيل وقرارات تقنية تستاهل تتشاف.',
-    stackSub: 'دي الأدوات والتقنيات اللي بستخدمها في بناء المشاريع. مش معنى إن اسم التقنية موجود هنا إني خبير في كل تفصيلة فيها، لكن دي الأدوات اللي بتعامل معاها وبطوّر مستوايا فيها باستمرار.',
+    stackSub: 'دي التقنيات اللي اشتغلت بيها في مشاريع حقيقية، ومعاها المواضيع اللي اتدرست في منهج مسار. مش معنى إن اسم التقنية موجود هنا إني خبير في كل تفصيلة فيها، لكن دي الأدوات اللي بتعامل معاها وبطوّر مستوايا فيها باستمرار.',
     postsSub: 'أفكار وملاحظات من رحلتي في البرمجة. ساعات شرح تقني، وساعات تجربة اتعلمت منها، وساعات Bug خلاني أعيد التفكير في اختياراتي المهنية.',
 };
 

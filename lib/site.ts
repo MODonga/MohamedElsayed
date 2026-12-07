@@ -4,7 +4,7 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { skillLevels as seedSkills, experience as seedExperience } from '../app/data';
 
-export type Status = 'used' | 'learning' | 'pending';
+export type Status = 'used' | 'learning' | 'pending' | 'curriculum';
 export type SkillGroup = { category: string; skills: { name: string; status: Status }[] };
 export type Site = { skills?: SkillGroup[]; experience?: string[]; resume?: string };
 

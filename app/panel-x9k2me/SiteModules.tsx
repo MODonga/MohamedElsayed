@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { SkillGroup, Status } from '../../lib/site';
 
-const STATUS_LABEL: Record<Status, string> = { used: 'بستخدمها', learning: 'بتعلمها', pending: 'مخفية' };
+const STATUS_LABEL: Record<Status, string> = { used: 'بستخدمها', learning: 'بتعلمها', pending: 'مخفية', curriculum: 'منهج مسار' };
 
 export default function SiteModules({ skills: s0, experience: e0, resume }: { skills: SkillGroup[]; experience: string[]; resume: string | null }) {
     const router = useRouter();
