@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react';
-import { aboutText, storyText, interests, goals, journey } from '../data';
+import { aboutText, storyText, interests, goals, journey, techStackNote } from '../data';
 import { getSkills, getExperience, getResume } from '../../lib/site';
 import { Reveal } from '../components/Motion';
 import SectionHeading from '../components/SectionHeading';
@@ -55,11 +55,11 @@ export default async function About() {
             </section>
 
             <section className="about-block" id="skills">
-                <Reveal><SectionHeading title="Skills & Technologies" /></Reveal>
+                <Reveal><SectionHeading title="Skills & Technologies" /><p className="caption tech-note">{techStackNote}</p></Reveal>
                 <div className="grid-stack">
                     {groups.map((g, i) => (
                         <Reveal key={g.category} delay={i * 60}>
-                            <div className="skill-card2"><h3 className="h4" dir="ltr">{g.category}</h3><div className="chips2" dir="ltr">{g.skills.map((s) => <span key={s.name} className="badge">{s.name}</span>)}</div></div>
+                            <div className="skill-card2"><h3 className="h4" dir="ltr">{g.category}</h3><div className="chips2" dir="ltr">{g.skills.map((s) => <span key={s.name} className={s.status === 'curriculum' ? 'badge badge-cur' : 'badge'}>{s.name}</span>)}</div></div>
                         </Reveal>
                     ))}
                 </div>
