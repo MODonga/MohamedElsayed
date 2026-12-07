@@ -12,6 +12,7 @@ export type Project = {
     image: string;
     alt: string;
     category?: string;
+    repo?: string;
     requirements?: string[];
     planned?: string[];
     implemented?: string[];

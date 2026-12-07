@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Check, Circle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Circle } from 'lucide-react';
 import { readContent } from '../../../lib/store';
 import { statusLabel } from '../../data';
 import { Reveal, Parallax } from '../../components/Motion';
@@ -34,6 +34,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 <p className="eyebrow" dir="ltr">{p.category || 'Project'}</p>
                 <h1 className="h1">{p.title}</h1>
                 <div className="chips2" dir="ltr"><span className="badge badge-solid">{statusLabel(p.status)}</span>{p.stack.map((t) => <span key={t} className="badge">{t}</span>)}</div>
+                {p.repo && <p className="caption mt-4" dir="ltr"><a className="text-link2" href={p.repo} target="_blank" rel="noopener noreferrer">GitHub repo <ArrowUpRight size={14} aria-hidden /></a></p>}
             </Reveal>
             {p.image && (
                 <Parallax className="case-hero" amount={24}>
