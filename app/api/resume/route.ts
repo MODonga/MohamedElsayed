@@ -4,11 +4,13 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { isAuthed } from '../../../lib/auth';
 import { getResume, writeSite } from '../../../lib/site';
+import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
 
 const MAX = 5 * 1024 * 1024;
 const DIR = () => path.join(process.cwd(), 'data', 'uploads');
 
 export async function POST(request: Request) {
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     if (!(await isAuthed())) return NextResponse.json({ ok: false, error: 'مش مسموح لك ترفع ملفات.' }, { status: 401 });
     const form = await request.formData().catch(() => null);
     const file = form?.get('file');

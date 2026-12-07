@@ -196,3 +196,56 @@ test('no broken internal links or images on the public pages', async () => {
     }
     assert.deepEqual(broken, [], 'broken: ' + broken.join(', '));
 });
+
+// --- security audit additions (docs/SECURITY-FINDINGS.md) ---
+
+test('a write from another origin is refused (WEB-01)', async () => {
+    const evil = { ...hdrs(), origin: 'https://evil.example' };
+    const track = await fetch(BASE + '/api/v1/track', { method: 'POST', headers: evil, body: JSON.stringify({ path: '/' }) });
+    assert.equal(track.status, 403, 'track');
+    const login = await fetch(BASE + '/api/login', { method: 'POST', headers: evil, body: JSON.stringify({ password: 'x' }) });
+    assert.equal(login.status, 403, 'login');
+    const like = await fetch(BASE + '/api/v1/posts/' + POST + '/like', { method: 'POST', headers: evil });
+    assert.equal(like.status, 403, 'like');
+});
+
+test('the public view counter stops a burst (API-01)', async () => {
+    const h = { 'content-type': 'application/json', 'x-forwarded-for': '10.10.0.7' };
+    let last = 0;
+    for (let i = 0; i < 122; i++) {
+        const r = await fetch(BASE + '/api/v1/track', { method: 'POST', headers: h, body: JSON.stringify({ path: '/' }) });
+        last = r.status;
+        if (last === 429) break;
+    }
+    assert.equal(last, 429, 'the 121st+ view from one address should be throttled');
+});
+
+test('likes are throttled per address (API-01)', async () => {
+    const h = { 'content-type': 'application/json', 'x-forwarded-for': '10.10.0.8' };
+    const statuses = [];
+    for (let i = 0; i < 62; i++) {
+        const r = await fetch(BASE + '/api/v1/posts/' + POST + '/like', { method: 'POST', headers: h });
+        statuses.push(r.status);
+        if (r.status === 429) break;
+    }
+    assert.equal(statuses.at(-1), 429, 'the 61st+ like from one address should be throttled');
+});
+
+test('every environment variable the code reads is documented (SEC-03)', async () => {
+    const { readFileSync, readdirSync, statSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const walk = (dir) => readdirSync(dir).flatMap((f) => {
+        if (['node_modules', '.next', '.git'].includes(f)) return [];
+        const p = join(dir, f);
+        return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx|mjs|js)$/.test(f) ? [p] : [];
+    });
+    const example = readFileSync('.env.example', 'utf8');
+    const found = new Set();
+    for (const file of [...walk('app'), ...walk('lib'), ...walk('scripts')]) {
+        const text = readFileSync(file, 'utf8');
+        for (const m of text.matchAll(/process\.env\.([A-Z][A-Z0-9_]*)/g)) found.add(m[1]);
+    }
+    for (const key of found) {
+        assert.match(example, new RegExp('^' + key + '=', 'm'), key + ' is read by the code but missing from .env.example');
+    }
+});

@@ -39,7 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html lang="ar" dir="rtl" suppressHydrationWarning>
             <head>
-                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+                {/* SECURITY (INPUT-03): themeScript is a build-time constant that reads localStorage and sets
+            a class. It never interpolates request data or stored content, so this is not an
+            injection point. Anything dynamic here would need a nonce instead. */}
+            <script dangerouslySetInnerHTML={{ __html: themeScript }} />
                 <noscript><style>{`[style*="opacity: 0"],[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style></noscript>
             </head>
             <body className={`${space.variable} ${inter.variable} ${alexandria.variable} ${plex.variable} ${mono.variable}`}>

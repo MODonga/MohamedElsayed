@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { isAuthed } from '../../../lib/auth';
 import { writeSite, type SkillGroup } from '../../../lib/site';
+import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
 
 // Owner only. Saves the skills list and/or the experience list.
 export async function PUT(request: Request) {
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     if (!(await isAuthed())) return NextResponse.json({ ok: false, error: 'مش مسموح لك تعدل المحتوى.' }, { status: 401 });
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') return NextResponse.json({ ok: false, error: 'الطلب مش صالح.' }, { status: 400 });

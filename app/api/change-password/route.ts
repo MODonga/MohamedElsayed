@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { COOKIE, isAuthed, checkPassword, setPassword, makeToken, cookieOptions } from '../../../lib/auth';
+import { logSecurityEvent } from '../../../lib/log';
+import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
 
 export async function POST(request: Request) {
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     if (!(await isAuthed())) {
+        logSecurityEvent('password_change_failed', { route: '/api/change-password' });
         return NextResponse.json({ ok: false, error: 'مش مسموح لك تنفذ العملية دي.' }, { status: 401 });
     }
     const body = await request.json().catch(() => ({}));

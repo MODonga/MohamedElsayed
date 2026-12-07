@@ -1,9 +1,11 @@
 import { NextResponse } from 'next/server';
 import { isAuthed } from '../../../../../lib/auth';
 import { getDb } from '../../../../../lib/db';
+import { crossSite, CROSS_SITE_ERROR } from '../../../../../lib/http';
 
 // Owner only: delete a comment (and its replies).
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+    if (crossSite(_req)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     if (!(await isAuthed())) return NextResponse.json({ error: 'مش مسموح لك تنفذ العملية دي.' }, { status: 401 });
     const { id } = await params;
     const n = Number(id);

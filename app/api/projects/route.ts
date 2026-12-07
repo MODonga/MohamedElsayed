@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import { isAuthed } from '../../../lib/auth';
 import { readContent, writeContent } from '../../../lib/store';
+import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
 
 export async function POST(request: Request) {
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     if (!(await isAuthed())) {
         return NextResponse.json({ ok: false, error: 'مش مسموح لك تضيف مشروع.' }, { status: 401 });
     }

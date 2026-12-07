@@ -9,8 +9,10 @@ import {
     clearSetupToken,
 } from '../../../lib/auth';
 import { clientKey, rateLimited, noteFailure, clearFailures } from '../../../lib/ratelimit';
+import { crossSite, CROSS_SITE_ERROR } from '../../../lib/http';
 
 export async function POST(request: Request) {
+    if (crossSite(request)) return NextResponse.json(CROSS_SITE_ERROR, { status: 403 });
     const key = clientKey(request);
     const wait = rateLimited(key, 'setup');
     if (wait > 0) {

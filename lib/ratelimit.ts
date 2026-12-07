@@ -36,6 +36,20 @@ export function noteFailure(key: string, scope: string): void {
     }
 }
 
+/** Counts this request against a scope with a custom ceiling (for public
+ *  endpoints that need volume control rather than brute-force protection). */
+export function limited(key: string, scope: string, max: number): number {
+    const id = `${scope}:${key}`;
+    const now = Date.now();
+    const bucket = buckets.get(id);
+    if (!bucket || bucket.resetAt <= now) {
+        buckets.set(id, { count: 1, resetAt: now + WINDOW_MS });
+        return 0;
+    }
+    bucket.count += 1;
+    return bucket.count > max ? Math.ceil((bucket.resetAt - now) / 1000) : 0;
+}
+
 export function clearFailures(key: string, scope: string): void {
     buckets.delete(`${scope}:${key}`);
 }
