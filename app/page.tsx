@@ -3,7 +3,7 @@ import { ArrowUpRight, Layers, Code, Boxes, Package, Database, Wrench } from 'lu
 import { homeIntro, journey, brand, categoryOf, homePostTitles, techStackNote } from './data';
 import { readContent } from '../lib/store';
 import { getSkills } from '../lib/site';
-import { Reveal, MaskLines, Magnetic } from './components/Motion';
+import { Reveal, MaskLines, Parallax, Magnetic } from './components/Motion';
 import SectionHeading from './components/SectionHeading';
 import ProjectCard from './components/ProjectCard';
 
@@ -35,23 +35,22 @@ export default async function Home() {
                         <div className="hero2-left">
                             <p className="hero-title2">Full Stack Web &amp; Mobile Developer</p>
                             <div className="btn-row">
-                                <Magnetic><Link href="/projects" className="d-btn d-btn-primary d-btn-knob">استكشف مشاريعي</Link></Magnetic>
-                                <Magnetic><Link href="/about" className="d-btn d-btn-outline">تعرّف عليّ <ArrowUpRight size={16} aria-hidden /></Link></Magnetic>
-                            </div>
-                            <p className="hero-ar" dir="rtl">{brand.heroAr}</p>
-                        </div>
-                        {/* The spec's framed mockup: cream chrome bar, three dots, hairline, one shadow. */}
-                        <div className="hero-mock" aria-hidden>
-                            <div className="hero-mock-bar"><i /><i /><i /></div>
-                            <div className="hero-mock-body">
-                                <span className="hero-mock-chip">PORTFOLIO</span>
-                                <span className="hero-mock-mark">ME</span>
-                                <span className="hero-mock-line w-70" />
-                                <span className="hero-mock-line w-45" />
+                                <Magnetic><Link href="/projects" className="d-btn d-btn-primary">استكشف مشاريعي <ArrowUpRight size={18} aria-hidden /></Link></Magnetic>
+                                <Magnetic><Link href="/about" className="d-btn d-btn-outline">تعرّف عليّ</Link></Magnetic>
                             </div>
                         </div>
+                        <p className="hero-ar" dir="rtl">{brand.heroAr}</p>
                     </div>
                 </div>
+                <Parallax className="hero-art" amount={50}>
+                    <svg viewBox="0 0 400 400" fill="none" aria-hidden>
+                        <circle cx="260" cy="150" r="130" fill="var(--lime)" opacity="0.92" />
+                        <circle cx="260" cy="150" r="130" stroke="var(--ink)" strokeOpacity=".18" />
+                        <rect x="40" y="200" width="190" height="150" rx="28" stroke="var(--ink)" strokeOpacity=".35" strokeWidth="1.5" />
+                        <path d="M70 250h110M70 280h70M70 310h90" stroke="var(--ink)" strokeOpacity=".35" strokeWidth="1.5" strokeLinecap="round" />
+                        <text x="262" y="182" textAnchor="middle" fontFamily="var(--f-space)" fontWeight="700" fontSize="96" fill="#15171C">ME</text>
+                    </svg>
+                </Parallax>
             </section>
 
             <section className="d-section">
