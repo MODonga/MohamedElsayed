@@ -375,10 +375,12 @@ export const socialLinks = [
     { key: 'whatsapp', label: 'WhatsApp', url: '' },
 ];
 
+// Derived from the Masar curriculum at the lesson level, not from topic names.
+// Languages come from the per-lesson "lang" tag in content/lessons.json:
+// js 261, php 95, ts 76, sql 61, python 48, bash 23, react 22, csharp 20 (606 lessons).
+// Everything else comes from the lesson topics and bodies plus the track slugs.
 // "used" = backed by a real project of his: the car platform, Masar, or this site.
-// "curriculum" = appears in the Masar Backend curriculum (content/backend.json in
-// the masar repo) and is not yet backed by a project of his. Shown as a topic he
-// studied, never as hands-on experience.
+// "curriculum" = covered by the curriculum and not yet backed by a project of his.
 // "pending" = level not confirmed yet, so it stays hidden.
 export const skillLevels: { category: string; skills: { name: string; status: 'used' | 'learning' | 'pending' | 'curriculum' }[] }[] = [
     {
@@ -389,19 +391,23 @@ export const skillLevels: { category: string; skills: { name: string; status: 'u
             { name: 'Mobile Development', status: 'used' },
             { name: 'Databases', status: 'used' },
             { name: 'API Design', status: 'used' },
-            { name: 'Security', status: 'curriculum' },
-            { name: 'Testing & QA', status: 'curriculum' },
+            { name: 'Data Engineering', status: 'curriculum' },
+            { name: 'QA Automation', status: 'curriculum' },
+            { name: 'Desktop Development', status: 'curriculum' },
             { name: 'DevOps & Deployment', status: 'curriculum' },
-            { name: 'System Design', status: 'curriculum' },
-            { name: 'Performance & Scalability', status: 'curriculum' },
+            { name: 'Security & Pentesting', status: 'curriculum' },
+            { name: 'Game Development', status: 'curriculum' },
+            { name: 'Odoo ERP', status: 'curriculum' },
+            { name: 'UI Design', status: 'curriculum' },
         ],
     },
     {
         category: 'Languages',
         skills: [
-            { name: 'PHP', status: 'used' }, { name: 'TypeScript', status: 'used' },
-            { name: 'JavaScript', status: 'used' }, { name: 'SQL', status: 'used' },
-            { name: 'Bash', status: 'curriculum' },
+            { name: 'JavaScript', status: 'used' }, { name: 'PHP', status: 'used' },
+            { name: 'TypeScript', status: 'used' }, { name: 'SQL', status: 'used' },
+            { name: 'Python', status: 'curriculum' }, { name: 'Bash', status: 'curriculum' },
+            { name: 'C#', status: 'curriculum' },
         ],
     },
     {
@@ -410,7 +416,8 @@ export const skillLevels: { category: string; skills: { name: string; status: 'u
             { name: 'Laravel', status: 'used' }, { name: 'Next.js', status: 'used' },
             { name: 'React', status: 'used' }, { name: 'Node.js', status: 'used' },
             { name: 'React Native', status: 'used' },
-            { name: 'NestJS', status: 'curriculum' },
+            { name: 'NestJS', status: 'curriculum' }, { name: 'Odoo', status: 'curriculum' },
+            { name: 'Vue', status: 'curriculum' },
         ],
     },
     {
@@ -421,6 +428,7 @@ export const skillLevels: { category: string; skills: { name: string; status: 'u
             { name: 'Eloquent ORM', status: 'curriculum' }, { name: 'PHPUnit', status: 'curriculum' },
             { name: 'Pest', status: 'curriculum' }, { name: 'Mockery', status: 'curriculum' },
             { name: 'PHPStan / Larastan', status: 'curriculum' }, { name: 'OpenAPI (Swagger)', status: 'curriculum' },
+            { name: 'pandas', status: 'curriculum' },
         ],
     },
     {
@@ -446,6 +454,7 @@ export const skillLevels: { category: string; skills: { name: string; status: 'u
 ];
 
 export const techStackNote = 'الشيب الملوّن = تقنية اشتغلت بيها في مشروع حقيقي. الشيب الفاتح = موضوع اتدرس في منهج مسار ولسه مش مربوط بمشروع، فمش بيتحسب خبرة شغل.';
+
 
 
 // Maps the existing post topics to the categories in the requirements doc.
