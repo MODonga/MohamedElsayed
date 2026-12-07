@@ -88,7 +88,7 @@ git push -u origin main
 ```bash
 npm run typecheck   # فحص الأنواع
 npm run build       # بناء الإنتاج
-npm test            # 14 اختبار HTTP على السيرفر المبني (لازم build قبله)
+npm test            # 14 اختبار HTTP (بيبني تلقائيًا قبل الاختبار)
 ```
 
 المستندات: `docs/ARCHITECTURE.md` (المعمارية وقرارات التصميم والمتطلبات)، `docs/API.md` (جدول المسارات)، `docs/SECURITY.md` (تقرير الأمان ونتيجة npm audit)، `LIMITATIONS.md` (كل اللي ناقص بصراحة).
