@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
-import ThemeToggle from './ThemeToggle';
 
 const links = [
     { href: '/', label: 'Home' },
@@ -47,7 +46,6 @@ export default function Nav() {
                     ))}
                 </nav>
                 <div className="nav-tools">
-                    <ThemeToggle />
                     <button type="button" className="d-icon-btn nav-burger" onClick={() => setOpenAt(open ? null : pathname)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
                         {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
                     </button>

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#F4F1EA', colorScheme: 'light' };
 
-const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
+const themeScript = `try{var t=localStorage.getItem('theme');if(!t){t='light'}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='dark'}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
     // The nonce comes from middleware.ts; it is stamped on the one inline script we own.

@@ -221,3 +221,32 @@ a { color: inherit; }
 
 /* the strip sits inside a dark legacy band: force its own colours */
 .marquee .marquee-track .marquee-item { color: var(--ink) !important; background: var(--surface) !important; border-color: var(--hairline) !important; }
+
+/* ---------- 18. Inner pages take the same direction ---------- */
+.page-pad { padding-block: clamp(40px, 6vw, 72px) clamp(56px, 8vw, 96px); }
+.page-top { border-bottom: 1px solid var(--hairline); padding-bottom: var(--s-6); margin-bottom: var(--s-7); }
+.page-title, .page-pad .h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.15; margin: 0; }
+.page-sub { color: var(--ink-2); font-size: 16.5px; line-height: 1.8; margin-top: var(--s-3); max-width: 40em; }
+.section-title, .section-heading .h2 { font-family: var(--font-display); font-weight: 700; }
+/* one reading edge for every heading: the RTL start (right) */
+[dir='rtl'] .section-title,
+[dir='rtl'] .section-heading,
+[dir='rtl'] .section-heading .h2,
+[dir='rtl'] .page-title,
+[dir='rtl'] .page-title[dir='ltr'],
+[dir='rtl'] .h1[dir='ltr'],
+[dir='rtl'] .eyebrow[dir='ltr'] { text-align: right; }
+.about-block { padding-block: var(--s-6); border-top: 1px solid var(--hairline); }
+.about-block:first-of-type { border-top: 0; }
+.panel2, .stat-card, .admin-card, .timeline-item { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-lg); }
+.stat-value, .admin-title { font-family: var(--font-display); font-weight: 700; }
+.list2 { list-style: none; padding: 0; }
+.list2 li { position: relative; padding-inline-start: 18px; margin-bottom: 10px; color: var(--ink-2); }
+.list2 li::before { content: ''; position: absolute; inset-inline-start: 0; top: .62em; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.field-label { color: var(--ink-2); font-size: 13.5px; }
+input:not([type='checkbox']):not([type='radio']), textarea, select {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-md);
+    color: var(--ink); font-family: var(--font-ui);
+}
+input:focus, textarea:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px var(--tint); }
+.timeline-item { padding: var(--s-4) var(--s-5); }
