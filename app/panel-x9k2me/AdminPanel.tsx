@@ -142,6 +142,7 @@ export default function AdminPanel({ projects, posts }: { projects: Project[]; p
                         <label className="field">
                             <span className="field-label">صورة للمنشور (PNG, JPG, WEBP، حد أقصى 3MB)</span>
                             <input type="file" accept="image/png,image/jpeg,image/webp" className="input" onChange={(e) => upload(e.target.files?.[0], (url) => setPost((s) => ({ ...s, image: url })))} />
+                            {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a file the user just picked, never sent to an optimiser */}
                             {post.image && <img src={post.image} alt="معاينة الصورة المرفوعة" style={{ maxWidth: 220, borderRadius: 12, marginTop: 8 }} />}
                         </label>
                         <label className="field">

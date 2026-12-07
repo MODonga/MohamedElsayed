@@ -48,6 +48,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                         </header>
                         <h3 className="post-title">{post.body.split('\n')[0]}</h3>
                         <RichBody text={post.body.split('\n').slice(1).join('\n')} />
+                        {/* eslint-disable-next-line @next/next/no-img-element -- uploaded at runtime from data/, next/image cannot optimise a dynamic local file without a custom loader */}
                         {post.image && <img src={post.image} alt="" className="post-img" loading="lazy" />}
                         {!!post.tags?.length && <ul className="chips2 post-tags" dir="ltr">{post.tags.map((t) => <li key={t} className="badge">#{t}</li>)}</ul>}
                         <footer className="post2-foot" dir="ltr">

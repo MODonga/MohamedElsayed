@@ -41,6 +41,7 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
                     <div><p className="profile-name" translate="no">{profile.name}</p><p className="caption" dir="ltr">{categoryOf(post.topic)} · {post.topic}</p></div>
                 </header>
                 <h1 className="h2 post-h1">{title}</h1>
+                {/* eslint-disable-next-line @next/next/no-img-element -- uploaded at runtime from data/, next/image cannot optimise a dynamic local file without a custom loader */}
                 {post.image && <img src={post.image} alt="" className="post-img" />}
                 {rest.length > 0 && <RichBody text={rest.join('\n')} className="post-body post-body-lg" />}
             </article>
