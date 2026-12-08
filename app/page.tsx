@@ -5,7 +5,7 @@ import { readContent } from '../lib/store';
 import { getSkills } from '../lib/site';
 import { Reveal, Magnetic } from './components/Motion';
 import SectionHeading from './components/SectionHeading';
-import { Stamp, DrawLine, SectionPills, Marquee } from './components/Live';
+import { Marquee } from './components/Live';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,29 +19,24 @@ export default async function Home() {
     const { projects, posts } = await readContent();
     const skillLevels = await getSkills();
     const groups = skillLevels.map((g) => ({ category: g.category, skills: g.skills.filter((s) => s.status !== 'pending') })).filter((g) => g.skills.length);
-    const sectionPills = [
-        { n: '01', label: 'نبذة', href: '#intro' },
-        { n: '02', label: 'شغل', href: '#work' },
-        { n: '03', label: 'مهارات', href: '#stack' },
-        { n: '04', label: 'تواصل', href: '#contact' },
-    ];
     const marqueeItems = Array.from(new Set(projects.flatMap((p) => p.stack))).slice(0, 14);
     return (
         <>
             <section className="hero-d">
                 <div className="d-wrap hero-d-inner">
-                    <div className="hero-rail" aria-hidden>
-                        <span>PORTFOLIO / 2026</span>
-                        <Stamp />
-                    </div>
                     <div className="hero-main">
-                        <p className="hero-kicker">مطوّر ويب <i>·</i> فول ستاك <i>·</i> القاهرة</p>
-                        <h1 className="name-ar">محمد السيد</h1>
-                        <p className="name-lat" dir="ltr">Mohamed Elsayed</p>
-                        <DrawLine />
-                        <p className="hero-lede">بابني ويب كامل: واجهة نظيفة، باك إند مقفول، وتجربة بتتحرك في مكانها. تحت، كل حاجة بتتحرك فعليًا على الصفحة دي.</p>
-                        <SectionPills items={sectionPills} />
+                        <span className="hero-status"><span className="dot" aria-hidden />Open to opportunities</span>
+                        <h1 className="hero-name-latin" dir="ltr">Mohamed Elsayed</h1>
+                        <p className="hero-name-ar">محمد السيد · مطوّر ويب فول ستاك</p>
+                        <p className="hero-line">بابني ويب كامل: واجهة نظيفة، باك إند مقفول، وتجربة بتتحرك في مكانها.</p>
+                        <p className="hero-latin-line" dir="ltr">I build digital products that solve real problems.</p>
+                        <p className="hero-sub">{brand.heroAr}</p>
+                        <div className="hero-actions">
+                            <Magnetic><Link href="/projects" className="d-btn d-btn-primary">استكشف المشاريع ↗</Link></Magnetic>
+                            <Link href="/contact" className="d-btn d-btn-outline">تواصل معي</Link>
+                        </div>
                     </div>
+                    <div className="hero-rail" aria-hidden><span>PORTFOLIO / 2026</span></div>
                 </div>
                 <div className="d-wrap"><Marquee items={marqueeItems} /></div>
             </section>
