@@ -174,6 +174,27 @@ a { color: inherit; }
 .text-link2, .pc-cta { color: var(--accent); font-weight: 500; }
 .panel2 .text-link2, .post-mini .text-link2 { color: #4E6B12; }
 
+/* Text inside a cream surface flips to the dark-on-cream ink set,
+   so links, borders and muted text stop inheriting the dark field's colours. */
+.panel2, .skill-card2, .post-mini, .stat-card, .admin-card, .timeline-item, .comment, .comment-form, .login-card {
+    --ink: var(--on-surface);
+    --ink-2: var(--on-surface-2);
+    --ink-3: #7A7A82;
+    --hairline: var(--hairline-dark);
+    --hairline-strong: rgba(16, 17, 20, 0.3);
+}
+.panel2 a, .post-mini a, .stat-card a, .admin-card a { color: inherit; }
+.panel2 input:not([type='checkbox']):not([type='radio']), .panel2 textarea, .panel2 select,
+.comment-form input:not([type='checkbox']):not([type='radio']), .comment-form textarea,
+.login-card input:not([type='checkbox']):not([type='radio']) {
+    background: #FFFFFF; border-color: var(--hairline-dark); color: var(--on-surface);
+}
+.panel2 input::placeholder, .panel2 textarea::placeholder,
+.comment-form input::placeholder, .comment-form textarea::placeholder { color: #8A8A92; }
+.panel2 input:focus, .panel2 textarea:focus, .comment-form input:focus, .comment-form textarea:focus {
+    border-color: #6E8A1F; box-shadow: 0 0 0 3px rgba(197, 243, 107, 0.35);
+}
+
 /* ---------- hero ---------- */
 .hero-d { padding-block: clamp(56px, 8vw, 120px) clamp(40px, 6vw, 88px); position: relative; }
 .hero-d-inner { display: grid; grid-template-columns: 1fr 84px; gap: var(--s-5); align-items: start; }
