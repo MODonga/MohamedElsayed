@@ -221,7 +221,8 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
    normal page scroll so a phone never gets a nested scroll trap. */
 @media (min-width: 1101px) {
     .posts-layout { align-items: start; }
-    .feed2 { max-height: max(340px, calc(100dvh - 380px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-gutter: stable; padding-inline-end: 12px; }
+    .feed2 { max-height: max(340px, calc(100dvh - 380px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .feed2::-webkit-scrollbar { width: 0; height: 0; display: none; }
     .feed2 .search { position: sticky; top: 0; z-index: 2; }
     .side { position: sticky; top: 96px; }
 }
