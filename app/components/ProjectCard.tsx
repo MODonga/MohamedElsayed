@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { statusLabel } from '../data';
 import type { Project } from '../../lib/store';
 
 export default function ProjectCard({ project, index, long = false, level = 3 }: { project: Project; index: number; long?: boolean; level?: 2 | 3 }) {
@@ -17,7 +16,6 @@ export default function ProjectCard({ project, index, long = false, level = 3 }:
                         <svg viewBox="0 0 200 120" fill="none" aria-hidden><circle cx="150" cy="40" r="34" stroke="currentColor" strokeWidth="1.5" /><rect x="20" y="52" width="90" height="48" rx="10" stroke="currentColor" strokeWidth="1.5" /><path d="M32 70h50M32 84h30" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
                     </div>
                 )}
-                <span className="badge badge-solid">{statusLabel(project.status)}</span>
             </div>
             <div className="pc-body">
                 <p className="caption" dir="ltr">{project.category || 'Project'} · 0{index + 1}</p>

@@ -162,6 +162,11 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .case-hero { margin-top: 24px; }
 .case-hero img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: min(30vh, 280px); object-fit: cover; border-radius: var(--r3); border: 1px solid var(--line); }
 .case-hero .caption { margin-top: 8px; }
+/* Project gallery: extra screenshots on a detail page, same 4:3 frame as the card media */
+.proj-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+.proj-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r2); border: 1px solid var(--line); }
+@media (max-width: 700px) { .proj-gallery { grid-template-columns: 1fr; } }
+
 .feat { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .feat li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); }
 .feat svg { margin-top: 6px; flex-shrink: 0; }

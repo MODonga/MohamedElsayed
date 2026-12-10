@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight, Check, Circle } from 'lucide-react';
 import { readContent } from '../../../lib/store';
-import { statusLabel } from '../../data';
 import { Reveal, Parallax } from '../../components/Motion';
 import SectionHeading from '../../components/SectionHeading';
 
@@ -33,7 +32,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             <Reveal>
                 <p className="eyebrow" dir="ltr">{p.category || 'Project'}</p>
                 <h1 className="h1">{p.title}</h1>
-                <div className="chips2" dir="ltr"><span className="badge badge-solid">{statusLabel(p.status)}</span>{p.stack.map((t) => <span key={t} className="badge">{t}</span>)}</div>
+                <div className="chips2" dir="ltr">{p.stack.map((t) => <span key={t} className="badge">{t}</span>)}</div>
                 {p.repo && <p className="caption mt-4" dir="ltr"><a className="text-link2" href={p.repo} target="_blank" rel="noopener noreferrer">GitHub repo <ArrowUpRight size={14} aria-hidden /></a></p>}
             </Reveal>
             {p.image && (
@@ -42,6 +41,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                     <img src={p.image} alt={p.alt} width={1448} height={1086} fetchPriority="high" />
                     <p className="caption">{p.imageNote || 'الصورة المعروضة رسم توضيحي للفكرة، مش Screenshot فعلية من التطبيق.'}{p.imageCredit && <> <a href={p.imageCreditUrl} target="_blank" rel="noopener noreferrer" dir="ltr">{p.imageCredit}</a></>}</p>
                 </Parallax>
+            )}
+
+            {!!p.gallery?.length && (
+                <div className="proj-gallery">
+                    {p.gallery.map((src, i) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img key={src} src={src} alt={`${p.title} - صورة ${i + 2}`} width={1200} height={900} loading="lazy" decoding="async" />
+                    ))}
+                </div>
             )}
 
             <section className="about-block"><Reveal><SectionHeading title="Overview" />{(p.overview?.length ? p.overview : [p.detail]).map((t) => <p key={t} className="lead-sub">{t}</p>)}</Reveal></section>

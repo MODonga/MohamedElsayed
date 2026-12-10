@@ -12,6 +12,7 @@ export type Project = {
     stack: string[];
     image: string;
     alt: string;
+    gallery?: string[];
     category?: string;
     repo?: string;
     requirements?: string[];
@@ -44,6 +45,7 @@ function seed(): Content {
             stack: p.stack,
             image: p.image,
             alt: p.alt,
+            gallery: (p as { gallery?: string[] }).gallery,
             category: (p as { category?: string }).category,
             requirements: (p as { requirements?: string[] }).requirements,
             planned: (p as { planned?: string[] }).planned,
