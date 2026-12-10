@@ -223,7 +223,7 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
     .posts-layout { align-items: start; }
     .feed2 { max-height: max(340px, calc(100dvh - 380px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-gutter: stable; padding-inline-end: 12px; }
     .feed2 .search { position: sticky; top: 0; z-index: 2; }
-    .side { position: sticky; top: 96px; max-height: max(340px, calc(100dvh - 340px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-gutter: stable; padding-inline-end: 8px; }
+    .side { position: sticky; top: 96px; }
 }
 @media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } }
 
