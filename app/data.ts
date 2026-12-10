@@ -368,9 +368,9 @@ export const experience = [
 // link is hidden everywhere on the public site.
 export const socialLinks = [
     { key: 'email', label: 'Email', url: `mailto:${profile.email}` },
-    { key: 'github', label: 'GitHub', url: '' },
-    { key: 'linkedin', label: 'LinkedIn', url: '' },
-    { key: 'facebook', label: 'Facebook', url: '' },
+    { key: 'github', label: 'GitHub', url: 'https://github.com/MODonga/' },
+    { key: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/modonga/' },
+    { key: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/MODdonga/' },
     { key: 'x', label: 'X', url: '' },
     { key: 'whatsapp', label: 'WhatsApp', url: '' },
 ];

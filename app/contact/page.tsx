@@ -18,7 +18,7 @@ export default function Contact() {
                         <h2 className="h4" dir="ltr">Direct Contact</h2>
                         <ul className="contact-list" dir="ltr">
                             <li><Mail size={18} aria-hidden /><span className="caption">Email</span><a className="text-link2" href={`mailto:${profile.email}`}>{profile.email}</a></li>
-                            {links.map((l) => <li key={l.key}><span className="caption">{l.label}</span><a className="text-link2" href={l.url} rel="noopener noreferrer" target="_blank">{l.url.replace(/^https?:\/\//, '')}</a></li>)}
+                            {links.map((l) => <li key={l.key}><span className="caption">{l.label}</span><a className="text-link2" style={{ overflowWrap: 'anywhere' }} href={l.url} rel="noopener noreferrer" target="_blank">{l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>)}
                         </ul>
                     </div>
                 </Reveal>
