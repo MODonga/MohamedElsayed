@@ -7,3 +7,5 @@ next-env.d.ts
 # Runtime data: content, password hash, one-time setup token.
 # Never committed and never included in the shipped zip.
 data/
+.vercel
+.env*

@@ -36,13 +36,11 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
+    // A plain path matcher, not the object form with `missing`: Vercel's
+    // middleware validator rejects the object form ("config.matcher must be a
+    // path matcher"), and this regex already skips the prefetches that the
+    // `missing` conditions were there for.
     matcher: [
-        {
-            source: '/((?!api|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|opengraph-image.png).*)',
-            missing: [
-                { type: 'header', key: 'next-router-prefetch' },
-                { type: 'header', key: 'purpose', value: 'prefetch' },
-            ],
-        },
+        '/((?!api|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|opengraph-image.png).*)',
     ],
 };
