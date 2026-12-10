@@ -91,7 +91,7 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .panel2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; }
 .list2 { margin: 0; padding-inline-start: 20px; display: grid; gap: 10px; color: var(--ink-2); }
 .list2 li::marker { color: var(--accent); }
-.empty { color: var(--ink-3); padding: 24px; border: 1px dashed var(--line-strong); border-radius: var(--r1); text-align: center; margin: 0; }
+.empty { color: var(--ink-2); padding: 24px; border: 1px dashed var(--line-strong); border-radius: var(--r1); text-align: center; margin: 0; }
 
 /* Nav */
 .site-nav { position: sticky; top: 0; z-index: 50; transition: background-color .3s ease, border-color .3s ease, backdrop-filter .3s ease; border-bottom: 1px solid transparent; }
