@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
     const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
     const csp = [
         "default-src 'self'",
-        `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+        `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
         // Inline style attributes (SSR'd motion styles) are allowed; no inline
         // <style> block or stylesheet from another origin is.
         `style-src 'self' 'nonce-${nonce}'`,
