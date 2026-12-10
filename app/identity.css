@@ -30,6 +30,8 @@
     --r-pill: 999px;
 
     --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+    /* one vertical rhythm for every section boundary: 56px on a phone, 88px on a wide screen */
+    --sec-y: clamp(56px, 6vw, 88px);
     --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
 
     /* legacy names the existing components already read */
@@ -120,7 +122,7 @@ a { color: inherit; }
 /* ---------- shell ---------- */
 .d-wrap { max-width: 1240px; margin-inline: auto; padding-inline: 40px; }
 @media (max-width: 900px) { .d-wrap { padding-inline: 22px; } }
-.d-section { padding-block: clamp(56px, 7vw, 104px); border-top: 1px solid var(--hairline); }
+.d-section { padding-block: var(--sec-y); border-top: 1px solid var(--hairline); }
 .page-pad { padding-block: clamp(40px, 5vw, 72px) clamp(64px, 8vw, 112px); }
 .site-header, header.nav, .nav {
     background: rgba(16, 17, 20, 0.82);
@@ -199,7 +201,7 @@ a { color: inherit; }
 }
 
 /* ---------- hero ---------- */
-.hero-d { padding-block: clamp(56px, 8vw, 120px) clamp(40px, 6vw, 88px); position: relative; }
+.hero-d { padding-block: clamp(56px, 8vw, 120px) var(--sec-y); position: relative; }
 .hero-d-inner { display: grid; grid-template-columns: 1fr 84px; gap: var(--s-5); align-items: start; }
 .hero-main { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; }
 .hero-rail { grid-column: 2; grid-row: 1; display: flex; align-items: flex-start; gap: var(--s-3); }
@@ -283,7 +285,7 @@ input:focus, textarea:focus { border-color: var(--accent); outline: none; box-sh
 .intro-grid .lead, .intro-grid .lead-sub { max-width: 44em; text-align: right; }
 
 /* ---------- footer ---------- */
-.site-footer { border-top: 1px solid var(--hairline); padding-block: var(--s-8) var(--s-6); color: var(--ink-2); }
+.site-footer { border-top: 1px solid var(--hairline); padding-block: var(--s-8) var(--s-6); margin-top: var(--sec-y); color: var(--ink-2); }
 .footer-statement { font-family: var(--font-latin); font-weight: 700; text-transform: uppercase; letter-spacing: -0.01em; font-size: clamp(18px, 2.4vw, 26px); color: var(--ink); }
 
 /* ---------- motion ---------- */
