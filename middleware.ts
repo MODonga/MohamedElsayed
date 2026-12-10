@@ -8,7 +8,9 @@ import { NextResponse, type NextRequest } from 'next/server';
 // 'strict-dynamic' lets the nonce'd bootstrap load the rest of the chunks without
 // listing every URL, which is what makes dropping 'unsafe-inline' possible.
 export function middleware(request: NextRequest) {
-    const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+    // Edge runtime has no Buffer, so base64 the bytes with web APIs only.
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const nonce = btoa(String.fromCharCode(...bytes));
     const csp = [
         "default-src 'self'",
         `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
