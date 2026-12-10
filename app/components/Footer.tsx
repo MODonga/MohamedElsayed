@@ -20,7 +20,6 @@ export default function Footer() {
                     {links.map((l) => <a key={l.key} href={l.url} rel="noopener noreferrer" target={l.url.startsWith('http') ? '_blank' : undefined}>{l.label}</a>)}
                 </nav>
             </div>
-            <div className="d-wrap"><p className="caption footer-note">صورة العربيات صورة حقيقية تمثيلية (الـ credit في صفحة المشروع)، مش صورة شخصية ولا Screenshot فعلية من المشاريع.</p></div>
         </footer>
     );
 }
