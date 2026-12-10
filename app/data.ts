@@ -2,7 +2,7 @@ export const profile = {
     name: 'Mohamed Elsayed Aboelhamed',
     role: 'Full-Stack Developer',
     city: 'القاهرة، مصر',
-    email: 'sasambmb63@gmail.com',
+    email: 'mohamede19.9.21@gmail.com',
     intro: 'مطوّر Full-Stack من القاهرة. ببني تطبيقات ويب كاملة: من تصميم الـ database وتطوير الـ API، لحد الواجهة اللي المستخدم بيتعامل معاها.',
     availability: 'ريموت، من المكتب، أو فريلانس',
 };
