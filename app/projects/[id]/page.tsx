@@ -38,8 +38,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             {p.image && (
                 <Parallax className="case-hero" amount={24}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.image} alt={p.alt} width={1448} height={1086} fetchPriority="high" />
-                    <p className="caption">{p.imageNote || 'الصورة المعروضة رسم توضيحي للفكرة، مش Screenshot فعلية من التطبيق.'}{p.imageCredit && <> <a href={p.imageCreditUrl} target="_blank" rel="noopener noreferrer" dir="ltr">{p.imageCredit}</a></>}</p>
+                    <img src={p.hero || p.image} alt={p.alt} width={1448} height={1086} fetchPriority="high" />
+                    {(p.imageNote || p.imageCredit) && (
+                        <p className="caption">{p.imageNote}{p.imageCredit && <> <a href={p.imageCreditUrl} target="_blank" rel="noopener noreferrer" dir="ltr">{p.imageCredit}</a></>}</p>
+                    )}
                 </Parallax>
             )}
 

@@ -11,6 +11,7 @@ export type Project = {
     points: string;
     stack: string[];
     image: string;
+    hero?: string;
     alt: string;
     gallery?: string[];
     category?: string;
@@ -44,6 +45,7 @@ function seed(): Content {
             points: p.points,
             stack: p.stack,
             image: p.image,
+            hero: (p as { hero?: string }).hero,
             alt: p.alt,
             gallery: (p as { gallery?: string[] }).gallery,
             category: (p as { category?: string }).category,
