@@ -214,6 +214,17 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .saved-link:hover { border-color: var(--lime); }
 .post-page { max-width: 860px; }
 @media (max-width: 1100px) { .posts-layout { grid-template-columns: 220px minmax(0, 1fr); } .side-right { grid-column: 1 / -1; position: static; grid-template-columns: 1fr 1fr; } }
+
+/* Desktop: the centre feed is its own scroll region, so wheeling over the posts
+   moves the posts and nothing else. The page takes over again when the feed ends
+   (overscroll chaining), and the sidebars stay put. Below 1101px the feed keeps
+   normal page scroll so a phone never gets a nested scroll trap. */
+@media (min-width: 1101px) {
+    .posts-layout { align-items: start; }
+    .feed2 { max-height: max(340px, calc(100dvh - 380px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-gutter: stable; padding-inline-end: 12px; }
+    .feed2 .search { position: sticky; top: 0; z-index: 2; }
+    .side { position: sticky; top: 96px; max-height: max(340px, calc(100dvh - 340px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-gutter: stable; padding-inline-end: 8px; }
+}
 @media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } }
 
 /* Social and forms */

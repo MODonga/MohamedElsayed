@@ -34,7 +34,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                 </div>
             </aside>
 
-            <div className="feed2">
+            <div className="feed2" tabIndex={0} aria-label="المنشورات">
                 <label className="search" dir="ltr">
                     <Search size={18} aria-hidden />
                     <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="دور على منشور..." aria-label="ابحث في المنشورات" name="q" autoComplete="off" />
