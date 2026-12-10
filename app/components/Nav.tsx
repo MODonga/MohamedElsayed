@@ -23,6 +23,18 @@ export default function Nav() {
     const [scrolled, setScrolled] = useState(false);
     const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`));
 
+    // A link to the page you are already on would do nothing, so it takes you back
+    // to the top instead: the window, plus any pane that scrolls on its own
+    // (the posts feed), so you land at the real top of the page.
+    const onNavClick = (event: React.MouseEvent, href: string) => {
+        if (pathname !== href) return;
+        event.preventDefault();
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const behavior: ScrollBehavior = reduce ? 'auto' : 'smooth';
+        window.scrollTo({ top: 0, behavior });
+        document.querySelectorAll<HTMLElement>('.feed2').forEach((pane) => pane.scrollTo({ top: 0, behavior }));
+    };
+
     useEffect(() => {
         const on = () => setScrolled(window.scrollY > 12);
         on();
@@ -33,13 +45,13 @@ export default function Nav() {
     return (
         <header className={scrolled ? 'site-nav is-scrolled' : 'site-nav'}>
             <div className="d-wrap site-nav-inner">
-                <Link href="/" className="brand" aria-label="Mohamed Elsayed, home">
+                <Link href="/" className="brand" aria-label="Mohamed Elsayed, home" onClick={(e) => onNavClick(e, '/')}>
                     <span className="monogram" aria-hidden>ME</span>
                     <span className="brand-name" translate="no">Mohamed Elsayed</span>
                 </Link>
                 <nav className="nav-links" aria-label="Main navigation">
                     {links.map((l) => (
-                        <Link key={l.href} href={l.href} className={isActive(l.href) ? 'nav-link is-active' : 'nav-link'} aria-current={isActive(l.href) ? 'page' : undefined}>
+                        <Link key={l.href} href={l.href} onClick={(e) => onNavClick(e, l.href)} className={isActive(l.href) ? 'nav-link is-active' : 'nav-link'} aria-current={isActive(l.href) ? 'page' : undefined}>
                             {l.label}
                             {isActive(l.href) && <motion.span layoutId="nav-ind" className="nav-ind" transition={{ duration: 0.3 }} />}
                         </Link>
@@ -54,7 +66,7 @@ export default function Nav() {
             {open && (
                 <nav id="mobile-menu" className="mobile-menu" aria-label="Mobile">
                     {links.map((l) => (
-                        <Link key={l.href} href={l.href} onClick={() => setOpenAt(null)} className={isActive(l.href) ? 'mobile-link is-active' : 'mobile-link'} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</Link>
+                        <Link key={l.href} href={l.href} onClick={(e) => { onNavClick(e, l.href); setOpenAt(null); }} className={isActive(l.href) ? 'mobile-link is-active' : 'mobile-link'} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</Link>
                     ))}
                 </nav>
             )}
