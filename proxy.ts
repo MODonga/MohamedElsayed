@@ -7,8 +7,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 //
 // 'strict-dynamic' lets the nonce'd bootstrap load the rest of the chunks without
 // listing every URL, which is what makes dropping 'unsafe-inline' possible.
-export function middleware(request: NextRequest) {
-    // Edge runtime has no Buffer, so base64 the bytes with web APIs only.
+export function proxy(request: NextRequest) {
+    // Web APIs only: the Node runtime and the edge both have these, Buffer is not always there.
     const bytes = crypto.getRandomValues(new Uint8Array(16));
     const nonce = btoa(String.fromCharCode(...bytes));
     const csp = [
