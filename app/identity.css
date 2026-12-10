@@ -1,24 +1,24 @@
 /* ==========================================================================
    Portfolio identity — dark field, cream surface, lime accent.
    Tokens are the approved identity's, verbatim:
-     Background #101114 · Surface #F4F2ED · Accent #C5F36B · Muted #85858C
+     Background #101114 · Surface #E9E7DF · Accent #C5F36B · Muted #62636A
      English Space Grotesk · Arabic Alexandria
    ========================================================================== */
 
 :root {
     --bg: #101114;
-    --surface: #F4F2ED;
+    --surface: #E9E7DF;
     --accent: #C5F36B;
     --muted: #85858C;
 
     --ink: #F4F2ED;
     --ink-2: #85858C;
     --ink-3: #6E6E76;
-    --on-surface: #101114;
-    --on-surface-2: #55555C;
+    --on-surface: #17191C;
+    --on-surface-2: #62636A;
     --hairline: rgba(244, 242, 237, 0.14);
     --hairline-strong: rgba(244, 242, 237, 0.28);
-    --hairline-dark: rgba(16, 17, 20, 0.16);
+    --hairline-dark: #D5D3CB;
     --grid: rgba(244, 242, 237, 0.045);
     --accent-deep: #B4E24F;
     --tint: rgba(197, 243, 107, 0.12);
@@ -166,7 +166,7 @@ a { color: inherit; }
 .skill-card2 h1, .skill-card2 h2, .skill-card2 h3, .skill-card2 h4,
 .post-mini, .stat-card, .admin-card { color: var(--on-surface); }
 .panel2 p, .skill-card2 p, .stat-card p, .admin-card p { color: var(--on-surface-2); }
-.panel2:hover, .post-mini:hover, .skill-card2:hover { border-color: rgba(16, 17, 20, 0.32); }
+.panel2:hover, .post-mini:hover, .skill-card2:hover { border-color: #B5B2A8; }
 .badge {
     border: 1px solid var(--hairline);
     border-radius: var(--r-pill);
@@ -180,8 +180,11 @@ a { color: inherit; }
 .text-link2, .pc-cta { color: var(--accent); font-weight: 500; }
 /* the CTA panel is lime, so its heading takes the on-lime ink, not the field ink. */
 .cta2 .cta-heading { color: var(--on-lime); }
-.panel2 .text-link2, .post-mini .text-link2 { color: #4E6B12; }
-.panel2 .pc-cta, .post-mini .pc-cta { color: #4E6B12; }
+/* On a light card the accent cannot be the text colour (lime on ivory is about
+   1.2:1). Links take the primary ink; the accent appears as a filled shape with
+   the dark ink inside. */
+.panel2 .text-link2, .post-mini .text-link2 { color: var(--on-surface); text-decoration: underline; text-underline-offset: 3px; }
+.panel2 .pc-cta, .post-mini .pc-cta { background: var(--accent); color: var(--on-lime); border-radius: var(--r-pill); padding: 6px 14px; }
 
 /* Text inside a cream surface flips to the dark-on-cream ink set,
    so links, borders and muted text stop inheriting the dark field's colours. */
@@ -196,10 +199,10 @@ a { color: inherit; }
 .panel2 input:not([type='checkbox']):not([type='radio']), .panel2 textarea, .panel2 select,
 .comment-form input:not([type='checkbox']):not([type='radio']), .comment-form textarea,
 .login-card input:not([type='checkbox']):not([type='radio']) {
-    background: #FFFFFF; border-color: var(--hairline-dark); color: var(--on-surface);
+    background: #FFFFFF; border-color: #86837A; color: var(--on-surface);
 }
 .panel2 input::placeholder, .panel2 textarea::placeholder,
-.comment-form input::placeholder, .comment-form textarea::placeholder { color: #8A8A92; }
+.comment-form input::placeholder, .comment-form textarea::placeholder { color: #6A6A72; }
 .panel2 input:focus, .panel2 textarea:focus, .comment-form input:focus, .comment-form textarea:focus {
     border-color: #6E8A1F; box-shadow: 0 0 0 3px rgba(197, 243, 107, 0.35);
 }
@@ -267,7 +270,7 @@ input:not([type='checkbox']):not([type='radio']), textarea, select {
     background: #17181C; border: 1px solid var(--hairline); border-radius: var(--r-md);
     color: var(--ink); font-family: var(--font-ar); padding: 12px 14px;
 }
-input::placeholder, textarea::placeholder { color: var(--ink-3); }
+input::placeholder, textarea::placeholder { color: var(--ink-2); }
 input:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--tint); }
 .field-label { color: var(--ink-2); font-size: 13px; }
 
