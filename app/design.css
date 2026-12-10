@@ -255,9 +255,13 @@ textarea.field-input { resize: vertical; }
 .toast-ok { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
 .toast-err { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
 .contact-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; margin-top: 40px; align-items: start; }
-.contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.contact-list li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.contact-list .text-link2 { margin: 0; }
+.contact-mail { display: inline-flex; align-items: center; gap: 10px; margin: 6px 0 20px; font-weight: 600; color: var(--on-surface); text-decoration: none; overflow-wrap: anywhere; }
+.contact-mail svg { flex: 0 0 auto; color: var(--on-surface-2); }
+.contact-mail:hover { text-decoration: underline; text-underline-offset: 3px; }
+.contact-icons { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; }
+.contact-icons .ci { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--r-md); border: 1px solid var(--hairline-dark); color: var(--on-surface); background: transparent; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.contact-icons .ci:hover, .contact-icons .ci:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--on-lime); }
+.contact-icons .ci:focus-visible { outline: 2px solid var(--on-surface); outline-offset: 2px; }
 @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
 .hp { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
 .skel { background: linear-gradient(90deg, var(--card) 25%, var(--card-2) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: var(--r1); margin-bottom: 16px; }

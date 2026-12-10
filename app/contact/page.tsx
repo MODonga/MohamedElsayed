@@ -1,4 +1,5 @@
 import { Mail } from 'lucide-react';
+import { GithubMark, LinkedinMark, FacebookMark } from '../components/BrandIcons';
 import { socialLinks, profile } from '../data';
 import { Reveal } from '../components/Motion';
 import ContactForm from '../components/ContactForm';
@@ -16,9 +17,18 @@ export default function Contact() {
                 <Reveal delay={140}>
                     <div className="panel2">
                         <h2 className="h4" dir="ltr">Direct Contact</h2>
-                        <ul className="contact-list" dir="ltr">
-                            <li><Mail size={18} aria-hidden /><span className="caption">Email</span><a className="text-link2" href={`mailto:${profile.email}`}>{profile.email}</a></li>
-                            {links.map((l) => <li key={l.key}><span className="caption">{l.label}</span><a className="text-link2" style={{ overflowWrap: 'anywhere' }} href={l.url} rel="noopener noreferrer" target="_blank">{l.url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a></li>)}
+                        <a className="contact-mail" dir="ltr" href={`mailto:${profile.email}`} title={`Email ${profile.email}`} aria-label={`Email ${profile.email}`}>
+                            <Mail size={18} aria-hidden />
+                            <span>{profile.email}</span>
+                        </a>
+                        <ul className="contact-icons" dir="ltr">
+                            {links.map((l) => (
+                                <li key={l.key}>
+                                    <a className="ci" href={l.url} target="_blank" rel="noopener noreferrer" title={l.label} aria-label={l.label}>
+                                        {l.key === 'github' ? <GithubMark size={22} /> : l.key === 'linkedin' ? <LinkedinMark size={22} /> : l.key === 'facebook' ? <FacebookMark size={22} /> : <Mail size={22} />}
+                                    </a>
+                                </li>
+                            ))}
                         </ul>
                     </div>
                 </Reveal>
