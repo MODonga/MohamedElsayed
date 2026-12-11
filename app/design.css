@@ -196,17 +196,26 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .profile-name { font-size: 16px; margin: 0; }
 .cat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .cat { width: 100%; display: flex; justify-content: space-between; padding: 8px 12px; border: 0; background: transparent; color: var(--ink-2); font: 500 14px var(--font-body); border-radius: 10px; cursor: pointer; transition: background-color .18s ease, color .18s ease; text-align: start; }
-.cat:hover { background: var(--card-2); color: var(--ink); }
+/* The categories card is a cream surface in both themes. A hover fill of --card-2
+   painted a near-black pill on it, with the label's ink on top of it, so the row
+   read as an empty black box. Hover is a light tint on the cream instead. */
+.cat:hover { background: rgba(23, 25, 28, .07); color: var(--on-surface); }
 .cat.is-on { background: var(--lime); color: var(--on-lime); }
 .cat span { opacity: .7; }
 .feed2 { display: grid; gap: 16px; }
 .search { display: flex; align-items: center; gap: 10px; padding: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); }
 .search input { flex: 1; background: transparent; border: 0; color: var(--ink); font: 400 15px var(--font-body); padding: 14px 0; outline: none; }
 .search:focus-within { border-color: var(--lime); }
-.post2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 24px; transition: border-color .3s ease; }
+.post2 { background: var(--card); border: 1px solid var(--line); border-radius: var(--r2); padding: 28px; transition: border-color .3s ease; }
 .post2:hover { border-color: var(--line-strong); }
-.post2-head { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
-.post-body p { margin: 0 0 10px; white-space: pre-line; color: var(--ink); }
+.post2-head { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+/* Reading text: Arabic at 15px/1.7 with a 500 weight sat heavy and cramped.
+   Larger size, looser leading, a lighter weight, real space between paragraphs
+   and a capped measure (33em) that keeps lines around 60-65 characters. */
+.post-body { font-size: 16.5px; line-height: 1.95; font-weight: 400; max-width: 33em; text-align: start; }
+.post-body p { margin: 0 0 18px; white-space: pre-line; color: var(--ink); text-wrap: pretty; }
+.post-body p:last-child { margin-bottom: 0; }
+.post-body .post-list { margin: 2px 0 18px; }
 .post-body-lg { font-size: 18px; max-width: 42em; }
 .post-h1 { margin: 24px 0 16px; font-family: var(--font-head-ar); line-height: 1.5; }
 .code-block { margin: 12px 0; padding: 16px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r1); font: 400 13.5px/1.7 var(--font-mono); overflow-x: auto; color: var(--ink); text-align: left; }
@@ -231,7 +240,7 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
     .feed2 .search { position: sticky; top: 0; z-index: 2; }
     .side { position: sticky; top: 96px; }
 }
-@media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } }
+@media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } .post2 { padding: 20px; } .post-title { font-size: 20px; line-height: 1.5; margin-bottom: 14px; } .post-body { font-size: 16px; line-height: 1.9; } }
 
 /* Social and forms */
 .social-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 28px 0 8px; }
@@ -287,7 +296,7 @@ textarea.field-input { resize: vertical; }
 .post-list { margin: 8px 0 12px; }
 .pc-desc + .pc-desc { margin-top: 4px; }
 .footer-desc { color: var(--ink-2); max-width: 36em; margin: 12px 0 0; font-size: 15px; }
-.post-title { font: 700 20px/1.6 var(--font-head-ar); margin: 0 0 10px; }
+.post-title { font: 700 23px/1.45 var(--font-head-ar); margin: 0 0 16px; }
 
 /* panel modules */
 .skill-group { margin: 14px 0 18px; padding-top: 10px; border-top: 1px solid var(--line, rgba(128,128,128,.25)); }
