@@ -229,15 +229,14 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .post-page { max-width: 860px; }
 @media (max-width: 1100px) { .posts-layout { grid-template-columns: 220px minmax(0, 1fr); } .side-right { grid-column: 1 / -1; position: static; grid-template-columns: 1fr 1fr; } }
 
-/* Desktop: the centre feed is its own scroll region, so wheeling over the posts
-   moves the posts and nothing else. The page takes over again when the feed ends
-   (overscroll chaining), and the sidebars stay put. Below 1101px the feed keeps
-   normal page scroll so a phone never gets a nested scroll trap. */
+/* Desktop: the feed used to be its own fixed-height scroll region
+   (max-height: calc(100dvh - 380px) + overflow-y: auto). On a laptop that window is
+   about 390px tall, so it cut the post card off mid-sentence and left a large empty
+   block under it. The feed now flows with the page, so every card ends at its last
+   line. The search bar scrolls with the page instead of floating over the text. */
 @media (min-width: 1101px) {
     .posts-layout { align-items: start; }
-    .feed2 { max-height: max(340px, calc(100dvh - 380px)); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
-    .feed2::-webkit-scrollbar { width: 0; height: 0; display: none; }
-    .feed2 .search { position: sticky; top: 0; z-index: 2; }
+    .feed2 .search { position: static; }
     .side { position: sticky; top: 96px; }
 }
 @media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } .post2 { padding: 20px; } .post-title { font-size: 20px; line-height: 1.5; margin-bottom: 14px; } .post-body { font-size: 16px; line-height: 1.9; } }
