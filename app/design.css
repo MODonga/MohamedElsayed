@@ -237,7 +237,14 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 @media (min-width: 1101px) {
     .posts-layout { align-items: start; }
     .feed2 .search { position: static; }
-    .side { position: sticky; top: 96px; }
+    /* The left column used to stick as one block (profile card + categories). On a
+       short window that block is taller than the viewport, so the last categories
+       sat below the fold until the end of the page. The column now spans the page
+       and only the categories card sticks, so every category is reachable at any
+       scroll position. The max-height is a guard for when the list grows. */
+    .side-left { position: static; align-self: stretch; align-content: start; }
+    .side-left .cat-panel { position: sticky; top: 96px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+    .side-right { position: sticky; top: 96px; max-height: calc(100dvh - 112px); overflow-y: auto; }
 }
 @media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } .post2 { padding: 20px; } .post-title { font-size: 20px; line-height: 1.5; margin-bottom: 14px; } .post-body { font-size: 16px; line-height: 1.9; } }
 

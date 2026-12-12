@@ -25,7 +25,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                     <p className="profile-name" translate="no">{name}</p>
                     <p className="caption" dir="ltr">Full Stack Web &amp; Mobile Developer</p>
                 </div>
-                <div className="panel2">
+                <div className="panel2 cat-panel">
                     <h2 className="h4" dir="ltr">Categories</h2>
                     <ul className="cat-list" dir="ltr">
                         <li><button type="button" className={cat === '' ? 'cat is-on' : 'cat'} onClick={() => setCat('')}>All <span>{posts.length}</span></button></li>
