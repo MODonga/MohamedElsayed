@@ -60,7 +60,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
             </div>
 
             <aside className="side side-right" aria-label="Featured posts">
-                <div className="panel2">
+                <div className="panel2 feat-panel">
                     <h2 className="h4" dir="ltr">Featured posts</h2>
                     <ul className="feat-list">
                         {featured.map((p) => <li key={p.id}><Link href={`/posts/${p.id}`}>{p.short || p.body.split('\n')[0]}</Link><span className="caption" dir="ltr">{p.likes} likes</span></li>)}
