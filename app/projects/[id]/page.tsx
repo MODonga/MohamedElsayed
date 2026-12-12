@@ -34,6 +34,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
                 <h1 className="h1">{p.title}</h1>
                 <div className="chips2" dir="ltr">{p.stack.map((t) => <span key={t} className="badge">{t}</span>)}</div>
                 {p.repo && <p className="caption mt-4" dir="ltr"><a className="text-link2" href={p.repo} target="_blank" rel="noopener noreferrer">GitHub repo <ArrowUpRight size={14} aria-hidden /></a></p>}
+                {p.live && <p className="caption mt-4"><a className="text-link2" href={p.live} target="_blank" rel="noopener noreferrer">الموقع المباشر <ArrowUpRight size={14} aria-hidden /></a></p>}
             </Reveal>
             {p.image && (
                 <Parallax className="case-hero" amount={24}>
