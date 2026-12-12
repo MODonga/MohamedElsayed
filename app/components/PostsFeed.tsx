@@ -14,15 +14,17 @@ type P = { id: string; topic: string; body: string; category: string; likes: num
 function SideColumn({ className, label, children }: { className: string; label: string; children: ReactNode }) {
     const ref = useRef<HTMLDivElement>(null);
     const [bar, setBar] = useState<{ h: number; y: number } | null>(null);
+    const [atEnd, setAtEnd] = useState(false);
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
         const update = () => {
             const sh = el.scrollHeight;
             const ch = el.clientHeight;
-            if (sh <= ch + 1) { setBar(null); return; }
+            if (sh <= ch + 1) { setBar(null); setAtEnd(true); return; }
             const h = Math.max(28, Math.round((ch / sh) * ch));
             setBar({ h, y: Math.round((el.scrollTop / (sh - ch)) * (ch - h)) });
+            setAtEnd(el.scrollTop + ch >= sh - 2);
         };
         update();
         el.addEventListener('scroll', update, { passive: true });
@@ -37,7 +39,7 @@ function SideColumn({ className, label, children }: { className: string; label: 
         };
     }, []);
     return (
-        <aside className={`col ${className}`} aria-label={label}>
+        <aside className={`col ${className}${bar ? ' is-scroll' : ''}${bar && !atEnd ? ' has-more' : ''}`} aria-label={label}>
             <div className="side" ref={ref}>{children}</div>
             {bar && <span className="col-rail" aria-hidden><span className="col-rail-thumb" style={{ height: bar.h, transform: `translateY(${bar.y}px)` }} /></span>}
         </aside>
@@ -57,10 +59,10 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
     return (
         <div className="posts-layout">
             <SideColumn className="side-left" label="Profile and categories">
-                <div className="panel2 profile-card">
+                <div className="panel2 profile-card" dir="ltr">
                     <span className="monogram" aria-hidden>ME</span>
                     <p className="profile-name" translate="no">{name}</p>
-                    <p className="caption" dir="ltr">Full Stack Web &amp; Mobile Developer</p>
+                    <p className="caption profile-role" dir="ltr">Full Stack Web &amp; Mobile Developer</p>
                 </div>
                 <div className="panel2 cat-panel">
                     <h2 className="h4" dir="ltr">Categories</h2>
