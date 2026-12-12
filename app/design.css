@@ -224,8 +224,10 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
 .feat-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .feat-list a { color: var(--ink); text-decoration: none; font-weight: 500; display: block; line-height: 1.6; }
 .feat-list a:hover { color: var(--accent); }
-.saved-link { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 500; padding: 16px 20px; }
-.saved-link:hover { border-color: var(--lime); }
+/* Sits inside the Featured posts card as its last row, so it stays with the card
+   when the card sticks instead of floating past it. */
+.saved-link { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 500; }
+.saved-link:hover { color: var(--accent); }
 .post-page { max-width: 860px; }
 @media (max-width: 1100px) { .posts-layout { grid-template-columns: 220px minmax(0, 1fr); } .side-right { grid-column: 1 / -1; position: static; grid-template-columns: 1fr 1fr; } }
 
@@ -243,7 +245,9 @@ h1:lang(ar), .h1:not([dir='ltr']), .h3:not([dir='ltr']) { font-family: var(--fon
        the categories and the featured posts are both reachable at any scroll
        position. The max-height is a guard for when a list grows. */
     .side-left, .side-right { position: static; align-self: stretch; align-content: start; }
-    .side-left .cat-panel, .side-right .feat-panel { position: sticky; top: 96px; max-height: calc(100dvh - 120px); overflow-y: auto; }
+    .side-left .cat-panel, .side-right .feat-panel { position: sticky; top: 96px; }
+    .side-left .cat-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
+    .side-right .feat-panel { max-height: calc(100dvh - 104px); overflow-y: auto; }
 }
 @media (max-width: 767px) { .posts-layout { grid-template-columns: 1fr; } .side { position: static; } .side-right { grid-template-columns: 1fr; } .post2 { padding: 20px; } .post-title { font-size: 20px; line-height: 1.5; margin-bottom: 14px; } .post-body { font-size: 16px; line-height: 1.9; } }
 

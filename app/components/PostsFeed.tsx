@@ -65,6 +65,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                     <ul className="feat-list">
                         {featured.map((p) => <li key={p.id}><Link href={`/posts/${p.id}`}>{p.short || p.body.split('\n')[0]}</Link><span className="caption" dir="ltr">{p.likes} likes</span></li>)}
                     </ul>
+                    <Link href="/saved" className="saved-link"><Bookmark size={16} aria-hidden /> المنشورات المحفوظة</Link>
                 </div>
                 {topTags.length > 0 && (
                     <div className="panel2">
@@ -72,7 +73,6 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                         <ul className="chips2" dir="ltr">{topTags.map(([t, n]) => <li key={t} className="badge">#{t} {n}</li>)}</ul>
                     </div>
                 )}
-                <Link href="/saved" className="panel2 saved-link"><Bookmark size={16} aria-hidden /> المنشورات المحفوظة</Link>
             </aside>
         </div>
     );
