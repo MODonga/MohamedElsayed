@@ -1,11 +1,48 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Search, Heart, Bookmark } from 'lucide-react';
 import RichBody from './RichBody';
 
 type P = { id: string; topic: string; body: string; category: string; likes: number; short?: string; image?: string; tags?: string[] };
+
+/* A side column that pins under the nav and scrolls on its own. The browser's own
+   scrollbar is hidden (it is an overlay bar that fades, and it ignores colours) and
+   a thin rail is drawn instead, so the column always shows where it is. */
+function SideColumn({ className, label, children }: { className: string; label: string; children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [bar, setBar] = useState<{ h: number; y: number } | null>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const update = () => {
+            const sh = el.scrollHeight;
+            const ch = el.clientHeight;
+            if (sh <= ch + 1) { setBar(null); return; }
+            const h = Math.max(28, Math.round((ch / sh) * ch));
+            setBar({ h, y: Math.round((el.scrollTop / (sh - ch)) * (ch - h)) });
+        };
+        update();
+        el.addEventListener('scroll', update, { passive: true });
+        const ro = new ResizeObserver(update);
+        ro.observe(el);
+        if (el.firstElementChild) ro.observe(el.firstElementChild);
+        window.addEventListener('resize', update);
+        return () => {
+            el.removeEventListener('scroll', update);
+            ro.disconnect();
+            window.removeEventListener('resize', update);
+        };
+    }, []);
+    return (
+        <aside className={`col ${className}`} aria-label={label}>
+            <div className="side" ref={ref}>{children}</div>
+            {bar && <span className="col-rail" aria-hidden><span className="col-rail-thumb" style={{ height: bar.h, transform: `translateY(${bar.y}px)` }} /></span>}
+        </aside>
+    );
+}
 
 export default function PostsFeed({ posts, categories, name }: { posts: P[]; categories: string[]; name: string }) {
     const [q, setQ] = useState('');
@@ -19,7 +56,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
     const featured = [...posts].sort((a, b) => b.likes - a.likes).slice(0, 3);
     return (
         <div className="posts-layout">
-            <aside className="side side-left" aria-label="Profile and categories">
+            <SideColumn className="side-left" label="Profile and categories">
                 <div className="panel2 profile-card">
                     <span className="monogram" aria-hidden>ME</span>
                     <p className="profile-name" translate="no">{name}</p>
@@ -32,7 +69,7 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                         {categories.map((c) => <li key={c}><button type="button" className={cat === c ? 'cat is-on' : 'cat'} onClick={() => setCat(c)}>{c} <span>{counts[c]}</span></button></li>)}
                     </ul>
                 </div>
-            </aside>
+            </SideColumn>
 
             <div className="feed2" aria-label="المنشورات">
                 <label className="search" dir="ltr">
@@ -59,21 +96,21 @@ export default function PostsFeed({ posts, categories, name }: { posts: P[]; cat
                 ))}
             </div>
 
-            <aside className="side side-right" aria-label="Featured posts">
+            <SideColumn className="side-right" label="Featured posts">
                 <div className="panel2 feat-panel">
                     <h2 className="h4" dir="ltr">Featured posts</h2>
                     <ul className="feat-list">
                         {featured.map((p) => <li key={p.id}><Link href={`/posts/${p.id}`}>{p.short || p.body.split('\n')[0]}</Link><span className="caption" dir="ltr">{p.likes} likes</span></li>)}
                     </ul>
-                    <Link href="/saved" className="saved-link"><Bookmark size={16} aria-hidden /> المنشورات المحفوظة</Link>
                 </div>
+                <Link href="/saved" className="panel2 saved-card"><Bookmark size={16} aria-hidden /> المنشورات المحفوظة</Link>
                 {topTags.length > 0 && (
                     <div className="panel2">
                         <h2 className="h4" dir="ltr">Trending tags</h2>
                         <ul className="chips2" dir="ltr">{topTags.map(([t, n]) => <li key={t} className="badge">#{t} {n}</li>)}</ul>
                     </div>
                 )}
-            </aside>
+            </SideColumn>
         </div>
     );
 }
